@@ -8,7 +8,7 @@ import { formatWeight, fromKg, toKg, type Units } from "@/lib/energy";
 import { localDateKey } from "@/lib/nutrition";
 import { localDateFromKey } from "@/lib/periods";
 
-const INPUT = "h-11 w-full rounded-xl border border-line bg-background px-3 tabular-nums outline-none transition focus:border-accent-ink";
+const INPUT = "h-12 w-full rounded-2xl border border-transparent bg-background px-4 tabular-nums outline-none transition focus:border-accent-ink";
 
 /** Log a weigh-in (today or an earlier day) and see/delete recent ones. */
 export function WeightSheet({
@@ -79,11 +79,11 @@ function WeightForm({ units, entries, onDone }: { units: Units; entries: WeightR
           </label>
         </div>
         {error && (
-          <p role="alert" className="rounded-2xl bg-fat/15 px-4 py-3 text-sm text-fat-ink">
+          <p role="alert" className="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger-ink">
             {error}
           </p>
         )}
-        <button type="submit" disabled={busy} className="min-h-12 w-full rounded-2xl bg-foreground font-semibold text-background transition active:scale-[0.98] disabled:opacity-60">
+        <button type="submit" disabled={busy} className="press min-h-12 w-full rounded-full bg-primary font-bold text-on-primary disabled:opacity-60">
           {busy ? "Saving…" : "Save"}
         </button>
       </form>
@@ -106,7 +106,7 @@ function WeightForm({ units, entries, onDone }: { units: Units; entries: WeightR
                       type="button"
                       onClick={() => void remove(e.id)}
                       aria-label={`Delete weigh-in on ${e.day}`}
-                      className="flex size-10 items-center justify-center rounded-full text-muted transition hover:bg-track hover:text-fat-ink"
+                      className="flex size-10 items-center justify-center rounded-full text-muted transition hover:bg-track hover:text-danger-ink"
                     >
                       <TrashIcon width={15} height={15} />
                     </button>

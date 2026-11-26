@@ -33,7 +33,7 @@ export function ConfirmDialog({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/45 backdrop-blur-[2px]" onClick={onCancel} aria-hidden="true" />
+      <div className="absolute inset-0 bg-[var(--scrim)]" onClick={onCancel} aria-hidden="true" />
       <div
         ref={panelRef}
         role="alertdialog"
@@ -41,9 +41,9 @@ export function ConfirmDialog({
         aria-label={title}
         aria-describedby={description ? "confirm-dialog-description" : undefined}
         tabIndex={-1}
-        className="relative z-10 w-full max-w-sm rounded-3xl bg-surface p-6 shadow-2xl outline-none animate-[fade-up_0.2s_ease-out]"
+        className="relative z-10 w-full max-w-sm rounded-3xl bg-surface p-6 shadow-hero outline-none animate-[fade-up_0.2s_ease-out]"
       >
-        <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
+        <h2 className="font-display text-xl font-bold">{title}</h2>
         {description && (
           <p id="confirm-dialog-description" className="mt-2 text-sm leading-relaxed text-muted">
             {description}
@@ -53,15 +53,15 @@ export function ConfirmDialog({
           <button
             type="button"
             onClick={onCancel}
-            className="min-h-11 flex-1 rounded-2xl bg-track px-4 font-semibold transition hover:brightness-95"
+            className="min-h-11 flex-1 rounded-full bg-track px-4 font-semibold transition hover:brightness-95"
           >
             {cancelLabel}
           </button>
           <button
             type="button"
             onClick={onConfirm}
-            className={`min-h-11 flex-1 rounded-2xl px-4 font-semibold transition active:scale-[0.98] ${
-              destructive ? "bg-fat text-white hover:brightness-105" : "bg-foreground text-background"
+            className={`min-h-12 flex-1 rounded-full px-4 font-semibold transition active:scale-[0.98] ${
+              destructive ? "bg-danger text-white hover:brightness-105" : "bg-primary text-on-primary"
             }`}
           >
             {confirmLabel}

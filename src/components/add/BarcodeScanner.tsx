@@ -132,14 +132,14 @@ function ScannerBody({ onClose, onLogged }: ScannerProps) {
         <>
           <video ref={videoRef} playsInline muted className="absolute inset-0 h-full w-full object-cover" />
           <header className="relative z-10 flex items-center justify-between bg-gradient-to-b from-black/70 to-transparent px-4 pb-8 pt-[max(env(safe-area-inset-top),1rem)]">
-            <span className="rounded-full bg-white/15 px-3 py-1.5 text-sm font-medium backdrop-blur-md">
+            <span className="rounded-full bg-black/55 px-3 py-1.5 text-sm font-medium">
               {phase.kind === "looking-up" ? `Looking up ${phase.code}…` : "Point at a barcode"}
             </span>
             <button
               type="button"
               onClick={onClose}
               aria-label="Close scanner"
-              className="flex size-11 items-center justify-center rounded-full bg-white/15 backdrop-blur-md transition hover:bg-white/25"
+              className="flex size-11 items-center justify-center rounded-full bg-black/55 transition hover:bg-black/70"
             >
               <CloseIcon />
             </button>
@@ -147,7 +147,7 @@ function ScannerBody({ onClose, onLogged }: ScannerProps) {
 
           {/* Aiming frame */}
           <div className="relative z-10 flex flex-1 items-center justify-center px-8">
-            <div className="relative h-40 w-full max-w-xs rounded-3xl ring-2 ring-white/80 shadow-[0_0_0_9999px_rgba(0,0,0,0.35)]">
+            <div className="relative h-40 w-full max-w-xs rounded-[2rem] ring-4 ring-white shadow-[0_0_0_9999px_rgba(0,0,0,0.35)]">
               <div className="absolute inset-x-4 top-1/2 h-0.5 -translate-y-1/2 animate-pulse bg-accent" />
               {phase.kind === "looking-up" && (
                 <div className="absolute inset-0 flex items-center justify-center">
@@ -158,7 +158,7 @@ function ScannerBody({ onClose, onLogged }: ScannerProps) {
           </div>
 
           <footer className="relative z-10 bg-gradient-to-t from-black/85 to-transparent px-4 pb-[max(env(safe-area-inset-bottom),1.25rem)] pt-10">
-            {error && <p className="mb-3 rounded-2xl bg-amber-500/90 px-4 py-2.5 text-sm text-black">{error}</p>}
+            {error && <p className="mb-3 rounded-2xl bg-white px-4 py-2.5 text-sm font-medium text-danger-ink">{error}</p>}
             <form onSubmit={submitManual} className="flex gap-2">
               <label htmlFor="manual-barcode" className="sr-only">
                 Barcode number
@@ -170,12 +170,12 @@ function ScannerBody({ onClose, onLogged }: ScannerProps) {
                 inputMode="numeric"
                 autoComplete="off"
                 placeholder="Or type the numbers"
-                className="h-12 min-w-0 flex-1 rounded-2xl bg-white/15 px-4 text-white placeholder:text-white/60 outline-none backdrop-blur-md focus:bg-white/20"
+                className="h-12 min-w-0 flex-1 rounded-2xl bg-black/55 px-4 text-white placeholder:text-white/60 outline-none focus:bg-black/70"
               />
               <button
                 type="submit"
                 disabled={phase.kind === "looking-up"}
-                className="h-12 rounded-2xl bg-accent px-5 font-semibold text-black transition active:scale-95 disabled:opacity-60"
+                className="h-12 rounded-full bg-accent px-5 font-semibold text-[#0b2a1f] transition active:scale-95 disabled:opacity-60"
               >
                 Look up
               </button>

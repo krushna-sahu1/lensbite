@@ -288,3 +288,47 @@ export const CheckIcon = (p: IconProps) => (
     <path d="m5 12 5 5L20 7" />
   </Icon>
 );
+
+/** The LensBite mark: a plate seen through a lens, with a sprouting leaf. */
+export const LogoMark = (p: IconProps) => (
+  <Icon {...p}>
+    <circle cx="11" cy="13.5" r="6.5" />
+    <circle cx="11" cy="13.5" r="2.2" />
+    <path d="M13.5 6.6c.2-2.6 2.2-4.4 5.2-4.4-.1 2.8-2.1 4.5-5.2 4.4z" fill="currentColor" />
+  </Icon>
+);
+
+/** Coach tips. */
+export const LeafIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M5 19c0-8 6-14 14-14 0 8-6 14-14 14z" />
+    <path d="M5 19l7-7" />
+  </Icon>
+);
+
+/** Progress tab: three rounded bars. */
+export const ProgressIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M5 20v-8M12 20V5M19 20v-9" />
+  </Icon>
+);
+
+export const ProfileIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <circle cx="12" cy="8" r="4" />
+    <path d="M4 20c1.5-4 4.5-5 8-5s6.5 1 8 5" />
+  </Icon>
+);
+
+/** Solid flame for the logging streak. */
+export const FlameSolidIcon = (p: IconProps) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" width={20} height={20} {...p}>
+    <path d="M12 2c1 3.5 6 6 6 12a6 6 0 0 1-12 0c0-2.5 1.2-4 2.5-5 0 2.2 1 3.5 2.3 3.5C10.8 9 10 5.5 12 2z" />
+  </svg>
+);
+
+export const ArrowRightIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M5 12h14M13 6l6 6-6 6" />
+  </Icon>
+);

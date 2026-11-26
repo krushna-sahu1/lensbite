@@ -62,9 +62,9 @@ export function QuickFoodList({
   const row = (food: QuickFood, keepType = false) => {
     const starred = !!(food.savedId || findSaved(library.saved, food.name));
     return (
-      <li key={food.key} className="flex items-center gap-2 rounded-2xl bg-track/60 py-2 pl-3.5 pr-1.5">
+      <li key={food.key} className="flex items-center gap-2 border-b border-line py-1.5 pl-1 last:border-b-0">
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[15px] font-semibold tracking-tight">{food.name}</p>
+          <p className="truncate text-[15px] font-semibold">{food.name}</p>
           <p className="text-xs text-muted tabular-nums">
             {food.calories} kcal · P {food.protein_g}g · C {food.carbs_g}g · F {food.fat_g}g
           </p>
@@ -77,7 +77,7 @@ export function QuickFoodList({
             aria-label={starred ? `Remove ${food.name} from saved` : `Save ${food.name}`}
             aria-pressed={starred}
             className={`flex size-11 items-center justify-center rounded-full transition hover:bg-track ${
-              starred ? "text-carbs" : "text-muted"
+              starred ? "text-carbs-ink" : "text-muted"
             }`}
           >
             <StarIcon width={18} height={18} filled={starred} />
@@ -88,21 +88,21 @@ export function QuickFoodList({
           onClick={() => void run(`log:${food.key}`, () => onLog([food], keepType))}
           disabled={busyKey !== null}
           aria-label={`Log ${food.name}`}
-          className="flex size-11 items-center justify-center rounded-full bg-foreground text-background transition active:scale-90 disabled:opacity-50"
+          className="press flex size-11 items-center justify-center rounded-full bg-accent-soft text-accent-ink disabled:opacity-50"
         >
-          {busyKey === `log:${food.key}` ? <span className="size-4 animate-spin rounded-full border-2 border-background/30 border-t-background" /> : <PlusIcon width={18} height={18} />}
+          {busyKey === `log:${food.key}` ? <span className="size-4 animate-spin rounded-full border-2 border-accent-ink/30 border-t-accent-ink" /> : <PlusIcon width={18} height={18} strokeWidth={2.6} />}
         </button>
       </li>
     );
   };
 
   const empty = (text: string) => (
-    <p className="rounded-2xl border border-dashed border-line px-4 py-6 text-center text-sm text-muted">{text}</p>
+    <p className="rounded-2xl bg-background px-4 py-6 text-center text-sm text-muted">{text}</p>
   );
 
   return (
     <div>
-      <div role="tablist" aria-label="Quick add" className="flex gap-1 rounded-2xl bg-track p-1">
+      <div role="tablist" aria-label="Quick add" className="no-scrollbar flex gap-2 overflow-x-auto">
         {TABS.map((t) => (
           <button
             key={t.value}
@@ -110,8 +110,8 @@ export function QuickFoodList({
             role="tab"
             aria-selected={tab === t.value}
             onClick={() => setTab(t.value)}
-            className={`min-h-10 flex-1 rounded-xl text-sm font-semibold transition ${
-              tab === t.value ? "bg-gradient-to-b from-surface to-surface-2 shadow-sm" : "text-muted hover:text-foreground"
+            className={`min-h-10 shrink-0 rounded-full px-4 text-sm font-bold transition ${
+              tab === t.value ? "bg-foreground text-background" : "bg-background text-foreground hover:bg-track"
             }`}
           >
             {t.label}
@@ -129,12 +129,12 @@ export function QuickFoodList({
         ) : library.error ? (
           empty(library.error)
         ) : tab === "recent" ? (
-          library.recent.length ? <ul className="space-y-2">{library.recent.map((f) => row(f))}</ul> : empty("Foods you log show up here, ready to log again.")
+          library.recent.length ? <ul>{library.recent.map((f) => row(f))}</ul> : empty("Foods you log show up here, ready to log again.")
         ) : tab === "saved" ? (
           !library.savedAvailable ? (
             empty("Saved foods need a database update. Ask the app's owner to apply the latest migration.")
           ) : library.saved.length ? (
-            <ul className="space-y-2">{library.saved.map((f) => row(f))}</ul>
+            <ul>{library.saved.map((f) => row(f))}</ul>
           ) : (
             empty("Tap the star on a recent food to save it here.")
           )
@@ -156,7 +156,7 @@ export function QuickFoodList({
                       {busyKey === `copy:${type}` ? "Copying…" : meals.length > 1 ? `Copy all ${meals.length}` : "Copy"}
                     </button>
                   </div>
-                  <ul className="space-y-2">{meals.map((m) => row(toQuick(m), true))}</ul>
+                  <ul>{meals.map((m) => row(toQuick(m), true))}</ul>
                 </section>
               );
             })}

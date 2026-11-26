@@ -21,16 +21,19 @@ const CONFIDENCE: Record<Confidence, { label: string; className: string }> = {
  */
 export function AnalyzeResults({
   result,
+  initialMealType,
   onBack,
   onLog,
 }: {
   result: AnalyzeResult;
+  /** The meal the sheet was opened for, if any. */
+  initialMealType?: MealType;
   onBack: () => void;
   onLog: (items: AnalyzedItem[], mealType: MealType) => Promise<void>;
 }) {
   const [selected, setSelected] = useState(() => result.items.map(() => true));
   const [portions, setPortions] = useState(() => result.items.map(() => 1));
-  const [mealType, setMealType] = useState<MealType>(() => mealTypeForTime(new Date()));
+  const [mealType, setMealType] = useState<MealType>(() => initialMealType ?? mealTypeForTime(new Date()));
   const [busy, setBusy] = useState(false);
 
   const chosen = result.items
@@ -77,7 +80,7 @@ export function AnalyzeResults({
             return (
               <li
                 key={i}
-                className={`rounded-2xl p-3.5 ring-1 transition ${selected[i] ? "bg-surface-2 ring-line" : "bg-track/40 opacity-60 ring-transparent"}`}
+                className={`rounded-3xl p-4 ring-1 transition ${selected[i] ? "bg-surface ring-line shadow-card" : "bg-track/40 opacity-60 ring-transparent"}`}
               >
                 <div className="flex items-start gap-3">
                   <button
@@ -87,14 +90,14 @@ export function AnalyzeResults({
                     aria-label={`Include ${item.name}`}
                     onClick={() => setSelected((s) => s.map((v, j) => (j === i ? !v : v)))}
                     className={`mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-lg ring-1 transition ${
-                      selected[i] ? "bg-foreground text-background ring-foreground" : "ring-line"
+                      selected[i] ? "bg-primary text-on-primary ring-primary" : "ring-line"
                     }`}
                   >
                     {selected[i] && <CheckIcon width={14} height={14} strokeWidth={3} />}
                   </button>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-start justify-between gap-2">
-                      <p className="font-semibold tracking-tight">{item.name}</p>
+                      <p className="font-display text-[17px] font-bold">{item.name}</p>
                       <span className="num-md shrink-0">
                         {item.calories}
                         <span className="ml-0.5 text-[11px] font-medium text-muted">kcal</span>
@@ -117,7 +120,7 @@ export function AnalyzeResults({
                             aria-pressed={portions[i] === p}
                             onClick={() => setPortions((s) => s.map((v, j) => (j === i ? p : v)))}
                             className={`min-h-8 min-w-10 rounded-full px-2 text-xs font-semibold tabular-nums transition ${
-                              portions[i] === p ? "bg-foreground text-background" : "bg-track text-muted hover:text-foreground"
+                              portions[i] === p ? "bg-primary text-on-primary" : "bg-track text-muted hover:text-foreground"
                             }`}
                           >
                             {p}×
@@ -135,7 +138,7 @@ export function AnalyzeResults({
 
       {result.items.length > 0 && (
         <>
-          <div className="mt-4 grid grid-cols-4 gap-1 rounded-2xl bg-track p-1" role="radiogroup" aria-label="Meal">
+          <div className="mt-4 grid grid-cols-4 gap-1 rounded-full bg-track p-1" role="radiogroup" aria-label="Meal">
             {MEAL_TYPES.map((type) => (
               <button
                 key={type}
@@ -143,8 +146,8 @@ export function AnalyzeResults({
                 role="radio"
                 aria-checked={mealType === type}
                 onClick={() => setMealType(type)}
-                className={`min-h-10 rounded-xl text-[13px] font-semibold transition ${
-                  mealType === type ? "bg-gradient-to-b from-surface to-surface-2 shadow-sm" : "text-muted hover:text-foreground"
+                className={`min-h-10 rounded-full text-[13px] font-semibold transition ${
+                  mealType === type ? "bg-surface shadow-[0_1px_3px_rgb(20_32_25/0.12)]" : "text-muted hover:text-foreground"
                 }`}
               >
                 {MEAL_META[type].label}
@@ -155,7 +158,7 @@ export function AnalyzeResults({
             type="button"
             onClick={() => void log()}
             disabled={busy || chosen.length === 0}
-            className="mt-3 min-h-12 w-full rounded-2xl bg-foreground font-semibold text-background transition active:scale-[0.98] disabled:opacity-50"
+            className="mt-3 min-h-12 w-full rounded-full bg-primary font-semibold text-on-primary transition active:scale-[0.98] disabled:opacity-50"
           >
             {busy
               ? "Logging…"

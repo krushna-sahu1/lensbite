@@ -1,18 +1,21 @@
 import type { Metadata, Viewport } from "next";
-import { Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { Figtree, Outfit } from "next/font/google";
 import { BottomNav } from "@/components/BottomNav";
 import { LiveSessionProvider } from "@/components/LiveSessionProvider";
+import { LogFoodProvider } from "@/components/LogFoodProvider";
 import { themeScript } from "@/lib/theme";
 import "./globals.css";
 
-const appSans = Plus_Jakarta_Sans({
+/** Body and UI text: warm, and crisp at small sizes. */
+const appSans = Figtree({
   variable: "--font-app-sans",
   subsets: ["latin"],
   display: "swap",
 });
 
-const appMono = Geist_Mono({
-  variable: "--font-app-mono",
+/** Headings and numbers: round, friendly figures. */
+const appDisplay = Outfit({
+  variable: "--font-app-display",
   subsets: ["latin"],
   display: "swap",
 });
@@ -32,8 +35,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover", // lets the live view use the full screen under the notch
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f3f4f1" },
-    { media: "(prefers-color-scheme: dark)", color: "#0d0f0e" },
+    { media: "(prefers-color-scheme: light)", color: "#f3f5f2" },
+    { media: "(prefers-color-scheme: dark)", color: "#0e1411" },
   ],
 };
 
@@ -41,7 +44,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${appSans.variable} ${appMono.variable} h-full antialiased`}
+      className={`${appSans.variable} ${appDisplay.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <head>
@@ -50,8 +53,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="min-h-full font-sans">
         <LiveSessionProvider>
-          {children}
-          <BottomNav />
+          <LogFoodProvider>
+            {children}
+            <BottomNav />
+          </LogFoodProvider>
         </LiveSessionProvider>
       </body>
     </html>

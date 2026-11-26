@@ -40,10 +40,10 @@ export function WeightSummary({ variant }: { variant: "card" | "full" }) {
     <button
       type="button"
       onClick={() => setOpen(true)}
-      className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full bg-track px-3.5 text-sm font-semibold transition hover:brightness-95 active:scale-95"
+      className="press inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-accent-soft px-4 text-sm font-bold text-accent-ink"
     >
-      <PlusIcon width={15} height={15} />
-      Log
+      <PlusIcon width={16} height={16} strokeWidth={2.6} />
+      Log weight
     </button>
   );
 
@@ -51,18 +51,18 @@ export function WeightSummary({ variant }: { variant: "card" | "full" }) {
     <>
       <section
         aria-label="Weight"
-        className={variant === "card" ? "rounded-3xl bg-surface p-4 shadow-card ring-1 ring-line" : ""}
+        className={variant === "card" ? "card p-4" : ""}
       >
         <div className="flex items-center gap-3">
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-protein/15 text-protein-ink ring-1 ring-protein/20" aria-hidden="true">
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-fiber-soft text-fiber-ink" aria-hidden="true">
             <ScaleIcon width={20} height={20} />
           </span>
           <div className="min-w-0 flex-1">
             <p className="label-caps">Weight trend</p>
             {summary ? (
               <>
-                <p className="text-lg font-semibold tabular-nums">{formatWeight(summary.current, units)}</p>
-                <p className="text-xs text-muted">{rateText(summary.weeklyRate, units)}</p>
+                <p className="num-md text-xl">{formatWeight(summary.current, units)}</p>
+                <p className="text-xs font-semibold text-muted">{rateText(summary.weeklyRate, units)}</p>
               </>
             ) : (
               <p className="text-sm text-muted">Weigh in to see your trend, not the daily noise.</p>

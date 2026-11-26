@@ -2,228 +2,206 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { AddFoodSheet } from "@/components/add/AddFoodSheet";
-import { BarcodeScanner } from "@/components/add/BarcodeScanner";
-import { DailySummary } from "@/components/DailySummary";
-import { CompareIcon, FridgeIcon, GearIcon, MenuBookIcon, PlusIcon, SparkIcon } from "@/components/icons";
+import { DaySheet } from "@/components/insights/DaySheet";
+import { ChevronRightIcon, FlameSolidIcon, TargetIcon } from "@/components/icons";
 import { useLiveSessionContext } from "@/components/LiveSessionProvider";
+import { useLogFood } from "@/components/LogFoodProvider";
 import { MealEditor, type MealEditorTarget } from "@/components/MealEditor";
 import { MealList } from "@/components/MealList";
+import { CalorieHero } from "@/components/today/CalorieHero";
+import { CoachCard } from "@/components/today/CoachCard";
+import { MacroTiles } from "@/components/today/MacroTiles";
+import { WeekStrip } from "@/components/today/WeekStrip";
 import { Toast } from "@/components/Toast";
-import { Sparkline } from "@/components/Sparkline";
 import { Skeleton } from "@/components/ui";
 import { WeightSummary } from "@/components/weight/WeightSummary";
 import { useProfile } from "@/lib/body";
-import type { LiveMode } from "@/lib/live-cards";
-import { localDateKey, mealsOnDay, sumNutrients } from "@/lib/nutrition";
+import { coachTip } from "@/lib/coach";
+import { localDateKey, mealsOnDay, mealTypeForTime, sumNutrients } from "@/lib/nutrition";
 import {
   aggregateByDay,
-  deleteMeal,
+  isOnTarget,
+  loggingStreak,
   refresh,
   SIGNED_OUT_MESSAGE,
   trailingRange,
   useMealsInRange,
   useStore,
+  type DayTotals,
 } from "@/lib/storage";
-import type { Meal } from "@/lib/types";
 import { useNow } from "@/lib/use-now";
 
-/** Live modes worth starting straight from home. */
-const CAMERA_SHORTCUTS: { mode: LiveMode; label: string; hint: string; icon: typeof MenuBookIcon }[] = [
-  { mode: "menu", label: "Menu", hint: "What to order", icon: MenuBookIcon },
-  { mode: "fridge", label: "Fridge", hint: "What to cook", icon: FridgeIcon },
-  { mode: "compare", label: "Compare", hint: "Which to buy", icon: CompareIcon },
-];
+/** How far back the logging streak looks. */
+const STREAK_DAYS = 60;
 
 export default function Home() {
   const { meals, goals, loaded, error, day, revision } = useStore();
-
   const now = useNow(); // null while server-rendering
-  const [editing, setEditing] = useState<MealEditorTarget | null>(null);
-  const [adding, setAdding] = useState(false);
-  const [scanning, setScanning] = useState(false);
-  const [toast, setToast] = useState<{ message: string; undo?: Meal[] } | null>(null);
   const { controller } = useLiveSessionContext();
+  const { openLogFood } = useLogFood();
   const { profile, available: profileAvailable, loaded: profileLoaded } = useProfile();
   const showOnboarding = loaded && profileLoaded && profileAvailable && !profile?.completedAt;
 
-  function onLogged(logged: Meal[]) {
-    if (!logged.length) return;
-    const kcal = logged.reduce((sum, m) => sum + m.calories, 0);
-    setToast({
-      message: logged.length === 1 ? `Logged ${logged[0].name} · ${kcal} kcal` : `Logged ${logged.length} items · ${kcal} kcal`,
-      undo: logged,
-    });
-  }
+  const [editing, setEditing] = useState<MealEditorTarget | null>(null);
+  const [selectedDay, setSelectedDay] = useState<DayTotals | null>(null);
+  const [saved, setSaved] = useState<string | null>(null);
 
-  async function undo(meals: Meal[]) {
-    setToast(null);
-    try {
-      for (const meal of meals) await deleteMeal(meal.id);
-    } catch (err) {
-      setToast({ message: err instanceof Error ? err.message : "Couldn't undo that." });
-    }
-  }
   const today = useMemo(() => (now ? mealsOnDay(meals, now) : []), [meals, now]);
   const totals = useMemo(() => sumNutrients(today), [today]);
+  const todayKey = now ? localDateKey(now) : "";
 
-  // The last seven days, for the sparkline.
-  const sparkRange = useMemo(() => (now ? trailingRange(now, 7) : null), [now]);
-  const { meals: sparkMeals } = useMealsInRange(sparkRange?.from ?? "", sparkRange?.to ?? "", revision);
-  const sparkDays = useMemo(
-    () => (sparkRange ? aggregateByDay(sparkMeals, sparkRange) : []),
-    [sparkMeals, sparkRange],
+  // Recent days: the week strip, the streak and the coach's "your week" line.
+  const historyRange = useMemo(() => (now ? trailingRange(now, STREAK_DAYS) : null), [now]);
+  const history = useMealsInRange(historyRange?.from ?? "", historyRange?.to ?? "", revision);
+  const days = useMemo(
+    () => (historyRange ? aggregateByDay(history.meals, historyRange) : []),
+    [history.meals, historyRange],
   );
+  const week = days.slice(-7);
+  const streak = todayKey ? loggingStreak(days, todayKey) : 0;
+  const recent = useMemo(() => {
+    const earlier = days.slice(-8, -1).filter((d) => d.logged);
+    return { logged: earlier.length, onTarget: earlier.filter((d) => isOnTarget(d, goals.calories)).length };
+  }, [days, goals.calories]);
+
+  const tip = now ? coachTip({ totals, goals, mealCount: today.length, now, recent }) : null;
+  const nextMeal = now ? (mealTypeForTime(now) === "snack" ? "snack" : mealTypeForTime(now)) : "meal";
 
   // The store holds one day of meals. After midnight, load the new day.
-  const todayKey = now ? localDateKey(now) : null;
   useEffect(() => {
     if (loaded && todayKey && todayKey !== day) void refresh().catch(() => {});
   }, [loaded, todayKey, day]);
 
   return (
     <>
-      <main className="mx-auto w-full max-w-md px-4 pb-nav pt-[max(env(safe-area-inset-top),1.5rem)]">
-        <header className="mb-6 flex items-start justify-between gap-3">
+      <main className="mx-auto w-full max-w-md space-y-4 px-4 pb-nav pt-[max(env(safe-area-inset-top),1.5rem)]">
+        <header className="flex items-center justify-between gap-3 px-1">
           <div className="min-w-0">
-            <h1 className="page-title">{now ? greeting(now) : "Welcome back"}</h1>
-            <p className="mt-1 text-sm text-muted">
-              {now?.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" })}
+            <p className="text-[13px] font-semibold text-muted">
+              {now?.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" }) ?? " "}
             </p>
+            <h1 className="page-title">{now ? greeting(now) : "Welcome back"}</h1>
           </div>
-          <Link
-            href="/settings"
-            aria-label="Settings"
-            className="flex size-11 shrink-0 items-center justify-center rounded-full bg-surface text-muted shadow-card ring-1 ring-line transition hover:text-foreground"
-          >
-            <GearIcon width={20} height={20} />
-          </Link>
+          {streak > 0 && (
+            <span
+              className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-surface pl-2.5 pr-3.5 shadow-card"
+              aria-label={`${streak} day logging streak`}
+              title={`${streak} day logging streak`}
+            >
+              <FlameSolidIcon width={20} height={20} className="text-protein" />
+              <span className="num-md" aria-hidden="true">
+                {streak}
+              </span>
+            </span>
+          )}
         </header>
 
         {error && (
-          <p role="alert" className="mb-4 rounded-2xl bg-fat/15 px-4 py-3 text-sm text-fat-ink">
+          <p role="alert" className="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger-ink">
             {error}{" "}
             {error === SIGNED_OUT_MESSAGE ? (
-              <Link href="/login" className="font-semibold underline">
+              <Link href="/login" className="font-bold underline">
                 Sign in
               </Link>
             ) : (
-              <button type="button" onClick={() => void refresh().catch(() => {})} className="font-semibold underline">
+              <button type="button" onClick={() => void refresh().catch(() => {})} className="font-bold underline">
                 Retry
               </button>
             )}
           </p>
         )}
 
+        {week.length === 7 ? (
+          <WeekStrip days={week} goal={goals.calories} todayKey={todayKey} onSelectDay={setSelectedDay} />
+        ) : (
+          <Skeleton className="h-[4.5rem] rounded-2xl" />
+        )}
+
         {showOnboarding && (
-          <Link
-            href="/onboarding"
-            className="mb-4 flex items-center gap-3 rounded-3xl bg-gradient-to-br from-accent-soft to-surface p-4 shadow-card ring-1 ring-accent/20 transition active:scale-[0.99]"
-          >
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-accent text-black" aria-hidden="true">
-              <SparkIcon width={20} height={20} />
+          <Link href="/onboarding" className="press card flex items-center gap-3 p-4">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-accent-soft text-accent-ink" aria-hidden="true">
+              <TargetIcon width={22} height={22} />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block font-semibold">Personalize your goals</span>
+              <span className="block font-display text-[17px] font-bold">Make your goals yours</span>
               <span className="block text-sm text-muted">
-                {goals.calories.toLocaleString()} kcal is a default. Get a target that fits your body and goal.
+                {goals.calories.toLocaleString()} kcal is a starting point. Takes a minute.
               </span>
             </span>
+            <ChevronRightIcon width={20} height={20} className="shrink-0 text-muted" />
           </Link>
         )}
 
         {loaded ? (
-          <DailySummary totals={totals} goals={goals} mealCount={today.length} />
+          <>
+            <CalorieHero
+              eaten={totals.calories}
+              goal={goals.calories}
+              hasMeals={today.length > 0}
+              nextMeal={nextMeal}
+              // start() must run directly in the tap handler so mobile browsers allow audio.
+              onScan={() => void controller.start("food")}
+            />
+            {today.length > 0 && <MacroTiles totals={totals} goals={goals} />}
+            {tip && (
+              <CoachCard
+                tip={tip}
+                onPlan={() => void controller.start("fridge")}
+                onMenu={() => void controller.start("menu")}
+              />
+            )}
+          </>
         ) : (
-          <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-accent-soft via-surface to-surface-2 p-5 shadow-hero ring-1 ring-accent/15 sm:p-6">
-            <Skeleton className="mx-auto size-44 rounded-full sm:size-52" />
-            <Skeleton className="mx-auto mt-3 h-4 w-40" />
-            <div className="mt-6 grid grid-cols-2 gap-3">
-              <Skeleton className="h-20 rounded-2xl" />
-              <Skeleton className="h-20 rounded-2xl" />
-              <Skeleton className="h-20 rounded-2xl" />
-              <Skeleton className="h-20 rounded-2xl" />
+          <div className="space-y-3" aria-label="Loading today">
+            <Skeleton className="h-52 rounded-3xl" />
+            <div className="grid grid-cols-4 gap-2">
+              {[0, 1, 2, 3].map((i) => (
+                <Skeleton key={i} className="h-28 rounded-[1.25rem]" />
+              ))}
             </div>
           </div>
         )}
 
-        <div className="mt-5">
-          <Sparkline days={sparkDays} goal={goals.calories} />
-        </div>
-
-        {/* Ask the camera: Live sessions that start in a specific mode. */}
-        <div className="mt-5 grid grid-cols-3 gap-2" role="group" aria-label="Ask the camera">
-          {CAMERA_SHORTCUTS.map(({ mode, label, hint, icon: Icon }) => (
-            <button
-              key={mode}
-              type="button"
-              // start() must run directly in the tap handler so mobile browsers allow audio.
-              onClick={() => void controller.start(mode)}
-              className="flex flex-col items-start gap-2 rounded-2xl bg-surface p-3 text-left shadow-card ring-1 ring-line transition hover:bg-surface-2 active:scale-[0.98]"
-            >
-              <span className="flex size-9 items-center justify-center rounded-xl bg-accent-soft text-accent-ink" aria-hidden="true">
-                <Icon width={18} height={18} />
-              </span>
-              <span>
-                <span className="block text-sm font-semibold">{label}</span>
-                <span className="block text-[11px] text-muted">{hint}</span>
-              </span>
-            </button>
-          ))}
-        </div>
-
-        <div className="mt-3">
-          <WeightSummary variant="card" />
-        </div>
-
-        <div className="mb-3 mt-7 flex items-center justify-between gap-3 px-1">
-          <h2 className="flex items-baseline gap-2">
-            <span className="text-lg font-semibold tracking-tight">Today&apos;s meals</span>
-            {today.length > 0 && <span className="text-sm text-muted">{today.length} logged</span>}
+        <section aria-labelledby="meals-heading" className="pt-2">
+          <h2 id="meals-heading" className="section-title mb-3 px-1">
+            Meals
           </h2>
-          <button
-            type="button"
-            disabled={!loaded}
-            onClick={() => setAdding(true)}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-surface px-4 text-sm font-semibold shadow-card ring-1 ring-line transition hover:bg-surface-2 active:scale-95 disabled:opacity-60"
-          >
-            <PlusIcon width={16} height={16} />
-            Add
-          </button>
-        </div>
-        {loaded ? (
-          <MealList meals={today} onEdit={(meal) => setEditing({ mode: "edit", meal })} />
-        ) : (
-          <div className="space-y-2">
-            <div className="h-24 animate-pulse rounded-2xl bg-track" aria-label="Loading meals" />
-            <div className="h-24 animate-pulse rounded-2xl bg-track" aria-label="Loading meals" />
-          </div>
-        )}
+          {loaded ? (
+            <MealList
+              meals={today}
+              goal={goals.calories}
+              onEdit={(meal) => setEditing({ mode: "edit", meal })}
+              onAdd={(type) => openLogFood(type)}
+            />
+          ) : (
+            <div className="space-y-3">
+              {[0, 1, 2].map((i) => (
+                <Skeleton key={i} className="h-20 rounded-3xl" />
+              ))}
+            </div>
+          )}
+        </section>
+
+        <WeightSummary variant="card" />
       </main>
 
-      <AddFoodSheet
-        open={adding}
-        onClose={() => setAdding(false)}
-        onLogged={onLogged}
-        onBarcode={() => {
-          setAdding(false);
-          setScanning(true);
+      <DaySheet
+        day={selectedDay}
+        goal={goals.calories}
+        onClose={() => setSelectedDay(null)}
+        onEditMeal={(meal) => {
+          setSelectedDay(null);
+          setEditing({ mode: "edit", meal });
         }}
-        onManual={() => {
-          setAdding(false);
-          setEditing({ mode: "add", at: new Date() });
+        onAddMeal={(d) => {
+          setSelectedDay(null);
+          if (d.day === todayKey) return openLogFood();
+          // An earlier day: midday, which the time field lets you change.
+          setEditing({ mode: "add", at: new Date(d.date.getFullYear(), d.date.getMonth(), d.date.getDate(), 12) });
         }}
       />
-      <BarcodeScanner open={scanning} onClose={() => setScanning(false)} onLogged={onLogged} />
-      <MealEditor target={editing} onClose={() => setEditing(null)} onSaved={(message) => setToast({ message })} />
-      {toast && (
-        <Toast
-          message={toast.message}
-          duration={toast.undo ? 6000 : 4000}
-          action={toast.undo ? { label: "Undo", onClick: () => void undo(toast.undo!) } : undefined}
-          onDismiss={() => setToast(null)}
-        />
-      )}
+      <MealEditor target={editing} onClose={() => setEditing(null)} onSaved={setSaved} />
+      {saved && <Toast message={saved} success onDismiss={() => setSaved(null)} />}
     </>
   );
 }

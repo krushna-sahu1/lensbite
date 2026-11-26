@@ -8,7 +8,7 @@ import { addMeal, updateMeal } from "@/lib/storage";
 import { MEAL_TYPES, type Meal, type MealType } from "@/lib/types";
 
 /** What the editor is doing: changing a saved meal, or adding a new one (eaten at `at`). */
-export type MealEditorTarget = { mode: "edit"; meal: Meal } | { mode: "add"; at: Date };
+export type MealEditorTarget = { mode: "edit"; meal: Meal } | { mode: "add"; at: Date; mealType?: MealType };
 
 const NUMBER_FIELDS = [
   { key: "calories", label: "Calories", unit: "kcal", step: "1" },
@@ -19,7 +19,7 @@ const NUMBER_FIELDS = [
 ] as const;
 
 const INPUT =
-  "h-11 w-full rounded-xl border border-line bg-background px-3 outline-none transition focus:border-accent-ink";
+  "h-12 w-full rounded-2xl border border-transparent bg-background px-4 outline-none transition focus:border-accent-ink";
 
 /**
  * Bottom sheet for adding a meal by hand or fixing one the AI logged: name,
@@ -60,7 +60,9 @@ export function MealEditor({
 function MealForm({ target, onDone }: { target: MealEditorTarget; onDone: (message: string) => void }) {
   const initial = target.mode === "edit" ? target.meal : null;
   const initialTime = target.mode === "edit" ? new Date(target.meal.loggedAt) : target.at;
-  const [mealType, setMealType] = useState<MealType>(initial?.mealType ?? mealTypeForTime(initialTime));
+  const [mealType, setMealType] = useState<MealType>(
+    initial?.mealType ?? (target.mode === "add" ? target.mealType : undefined) ?? mealTypeForTime(initialTime),
+  );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // Picking a time in the future makes no sense for a food log.
@@ -123,7 +125,7 @@ function MealForm({ target, onDone }: { target: MealEditorTarget; onDone: (messa
           <span className="text-sm font-medium" id="meal-type-label">
             Meal
           </span>
-          <div role="radiogroup" aria-labelledby="meal-type-label" className="mt-1.5 grid grid-cols-4 gap-1 rounded-2xl bg-track p-1">
+          <div role="radiogroup" aria-labelledby="meal-type-label" className="mt-1.5 grid grid-cols-4 gap-1 rounded-full bg-track p-1">
             {MEAL_TYPES.map((type) => {
               const active = type === mealType;
               return (
@@ -133,8 +135,8 @@ function MealForm({ target, onDone }: { target: MealEditorTarget; onDone: (messa
                   role="radio"
                   aria-checked={active}
                   onClick={() => setMealType(type)}
-                  className={`min-h-11 rounded-xl px-1 text-[13px] font-semibold transition ${
-                    active ? "bg-gradient-to-b from-surface to-surface-2 text-foreground shadow-sm" : "text-muted hover:text-foreground"
+                  className={`min-h-11 rounded-full px-1 text-[13px] font-bold transition ${
+                    active ? "bg-surface text-foreground shadow-[0_1px_3px_rgb(20_32_25/0.12)]" : "text-muted hover:text-foreground"
                   }`}
                 >
                   {MEAL_META[type].label}
@@ -186,19 +188,19 @@ function MealForm({ target, onDone }: { target: MealEditorTarget; onDone: (messa
             maxLength={2000}
             defaultValue={initial?.notes ?? ""}
             placeholder="Portion, how it was cooked…"
-            className="mt-1.5 w-full rounded-xl border border-line bg-background px-3 py-2.5 outline-none transition focus:border-accent-ink"
+            className="mt-1.5 w-full rounded-2xl border border-transparent bg-background px-4 py-2.5 outline-none transition focus:border-accent-ink"
           />
         </label>
 
         {error && (
-          <p role="alert" className="rounded-2xl bg-fat/15 px-4 py-3 text-sm text-fat-ink">
+          <p role="alert" className="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger-ink">
             {error}
           </p>
         )}
 
         <button
           type="submit"
-          className="min-h-12 w-full rounded-2xl bg-foreground font-semibold text-background transition active:scale-[0.98] disabled:opacity-60"
+          className="press min-h-12 w-full rounded-full bg-primary font-bold text-on-primary disabled:opacity-60"
         >
           {busy ? "Saving…" : target.mode === "edit" ? "Save changes" : "Add meal"}
         </button>

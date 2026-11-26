@@ -212,3 +212,17 @@ export function summarize(days: DayTotals[], calorieGoal: number, previous?: Day
 
   return { averageCalories, totalCalories, bestDay, daysOnTarget, streak, changePercent };
 }
+
+/**
+ * Days logged in a row, counting back from today. It rewards logging, not
+ * hitting the goal: a big day that was logged honestly still counts. Today
+ * without meals doesn't break it yet, because the day isn't over.
+ */
+export function loggingStreak(days: DayTotals[], todayKey: string): number {
+  let i = days.findIndex((day) => day.day === todayKey);
+  if (i < 0) return 0;
+  if (!days[i].logged) i--;
+  let streak = 0;
+  for (; i >= 0 && days[i].logged; i--) streak++;
+  return streak;
+}

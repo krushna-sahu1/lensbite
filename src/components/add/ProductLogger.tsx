@@ -116,7 +116,7 @@ export function ProductLogger({
                 </span>
               )}
               {product.nova && (
-                <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${product.nova === 4 ? "bg-fat/15 text-fat-ink" : "bg-track text-muted"}`}>
+                <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${product.nova === 4 ? "bg-danger-soft text-danger-ink" : "bg-track text-muted"}`}>
                   {NOVA_LABEL[product.nova]}
                 </span>
               )}
@@ -127,7 +127,7 @@ export function ProductLogger({
         {/* How much */}
         <div className="mt-5">
           {hasServing && (
-            <div className="mb-2 flex gap-1 rounded-2xl bg-track p-1" role="radiogroup" aria-label="Amount by">
+            <div className="mb-2 flex gap-1 rounded-full bg-track p-1" role="radiogroup" aria-label="Amount by">
               {(["servings", "amount"] as const).map((m) => (
                 <button
                   key={m}
@@ -135,7 +135,7 @@ export function ProductLogger({
                   role="radio"
                   aria-checked={mode === m}
                   onClick={() => setMode(m)}
-                  className={`min-h-10 flex-1 rounded-xl text-sm font-semibold transition ${mode === m ? "bg-gradient-to-b from-surface to-surface-2 shadow-sm" : "text-muted"}`}
+                  className={`min-h-10 flex-1 rounded-full text-sm font-bold transition ${mode === m ? "bg-surface shadow-[0_1px_3px_rgb(20_32_25/0.12)]" : "text-muted"}`}
                 >
                   {m === "servings" ? "Servings" : product.unit === "ml" ? "Millilitres" : "Grams"}
                 </button>
@@ -153,7 +153,7 @@ export function ProductLogger({
               step={mode === "servings" ? 0.5 : 1}
               value={mode === "servings" ? servings : amount}
               onChange={(e) => (mode === "servings" ? setServings(e.target.value) : setAmount(e.target.value))}
-              className="h-11 w-28 rounded-xl border border-line bg-background px-3 text-right tabular-nums outline-none focus:border-accent-ink"
+              className="h-11 w-28 rounded-2xl border border-transparent bg-background px-4 text-right tabular-nums outline-none focus:border-accent-ink"
             />
           </label>
         </div>
@@ -184,7 +184,7 @@ export function ProductLogger({
           </dl>
         </div>
 
-        <div className="mt-4 grid grid-cols-4 gap-1 rounded-2xl bg-track p-1" role="radiogroup" aria-label="Meal">
+        <div className="mt-4 grid grid-cols-4 gap-1 rounded-full bg-track p-1" role="radiogroup" aria-label="Meal">
           {MEAL_TYPES.map((type) => (
             <button
               key={type}
@@ -192,7 +192,7 @@ export function ProductLogger({
               role="radio"
               aria-checked={mealType === type}
               onClick={() => setMealType(type)}
-              className={`min-h-10 rounded-xl text-[13px] font-semibold transition ${mealType === type ? "bg-gradient-to-b from-surface to-surface-2 shadow-sm" : "text-muted"}`}
+              className={`min-h-10 rounded-full text-[13px] font-bold transition ${mealType === type ? "bg-surface shadow-[0_1px_3px_rgb(20_32_25/0.12)]" : "text-muted"}`}
             >
               {MEAL_META[type].label}
             </button>
@@ -200,7 +200,7 @@ export function ProductLogger({
         </div>
 
         {error && (
-          <p role="alert" className="mt-3 rounded-2xl bg-fat/15 px-4 py-3 text-sm text-fat-ink">
+          <p role="alert" className="mt-3 rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger-ink">
             {error}
           </p>
         )}
@@ -209,7 +209,7 @@ export function ProductLogger({
           type="button"
           onClick={() => void log()}
           disabled={busy || grams <= 0}
-          className="mt-3 min-h-12 w-full rounded-2xl bg-foreground font-semibold text-background transition active:scale-[0.98] disabled:opacity-50"
+          className="mt-3 press min-h-12 w-full rounded-full bg-primary font-bold text-on-primary disabled:opacity-50"
         >
           {busy ? "Logging…" : `Log ${n.calories ?? 0} kcal`}
         </button>
