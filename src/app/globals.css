@@ -1,86 +1,124 @@
 @import "tailwindcss";
 
 /*
- * Design tokens.
+ * Design tokens: "Fresh & Kind".
  *
- * Light is the default. Dark can be forced with `data-theme="dark"` on <html>
- * (the Appearance setting in Settings), or follow the phone's system setting
- * when no explicit choice is stored (the script in layout.tsx sets
- * `data-theme` to "light" or "dark" either way).
+ * Fresh-produce greens, food-coloured nutrients, soft white cards. Two rules
+ * from the design board shape the palette:
+ *  - No red for the user's own eating. Going over a goal is amber (--over);
+ *    --danger is only for errors, destructive actions and bad label values.
+ *  - Every text colour passes 4.5:1 on white and on its own soft tint.
+ *
+ * Light is the default. Dark is set with `data-theme="dark"` on <html> (the
+ * Appearance setting), or follows the system when nothing is stored (the
+ * script in layout.tsx sets `data-theme` either way).
  */
 :root {
   color-scheme: light;
 
   /* Surfaces */
-  --background: #f3f4f1;
+  --background: #f3f5f2;
   --surface: #ffffff;
-  --surface-2: #fafaf8;
-  --foreground: #17181a;
-  --muted: #6d6f68;
-  --line: #e5e6e0;
-  --track: #eceee9;
-  --shadow: 0 1px 2px rgb(23 24 26 / 0.04), 0 14px 34px -18px rgb(23 24 26 / 0.2);
-  --hero-shadow: 0 2px 4px rgb(23 24 26 / 0.04), 0 28px 64px -34px rgb(21 128 61 / 0.45);
+  --surface-2: #f7f8f6;
+  --foreground: #142019;
+  --muted: #5e6a63;
+  --line: #e5e9e4;
+  --track: #ebefea;
+  --shadow: 0 1px 2px rgb(20 32 25 / 0.04), 0 6px 20px rgb(20 32 25 / 0.06);
+  --hero-shadow: 0 1px 2px rgb(20 32 25 / 0.04), 0 10px 30px rgb(20 32 25 / 0.08);
+  --scrim: rgb(20 32 25 / 0.45);
 
-  /* Brand + nutrients */
-  --accent: #4ade80;
-  --accent-ink: #15803d;
-  --accent-soft: #ecfdf5;
-  --protein: #38bdf8;
-  --protein-ink: #0369a1;
-  --carbs: #fbbf24;
-  --carbs-ink: #a16207;
-  --fat: #fb7185;
-  --fat-ink: #be123c;
-  --fiber: #a78bfa;
+  /* Brand: forest for actions, leaf for progress */
+  --primary: #0f3b2c;
+  --on-primary: #ffffff;
+  --accent: #1faf6a;
+  --accent-ink: #137a48;
+  --accent-soft: #e3f5ea;
 
-  /* Heatmap steps, from "nothing logged" to "well over goal" */
-  --heat-0: #eceee9;
-  --heat-1: #bbf7d0;
-  --heat-2: #4ade80;
-  --heat-3: #fbbf24;
-  --heat-4: #fb7185;
+  /* Nutrients: fill for marks, ink for text, soft for tinted tiles */
+  --protein: #ff6a55;
+  --protein-ink: #c2412d;
+  --protein-soft: #ffedea;
+  --carbs: #ffae1f;
+  --carbs-ink: #9a5b00;
+  --carbs-soft: #fff4de;
+  --fat: #4a8bff;
+  --fat-ink: #2462d6;
+  --fat-soft: #e8f0ff;
+  --fiber: #9a7cf5;
+  --fiber-ink: #6b48d8;
+  --fiber-soft: #f0ebff;
 
-  /* Glass (used on top of the camera feed) */
-  --glass: rgb(255 255 255 / 0.14);
-  --glass-strong: rgb(255 255 255 / 0.22);
-  --glass-ink: #ffffff;
+  /* Over a goal: gentle amber, never red */
+  --over: #f08a24;
+  --over-ink: #b45309;
+  --over-soft: #fff4e5;
 
-  /*
-   * Bottom navigation metrics. The bar is 72px tall, and the raised Live
-   * button sticks up another 32px (half of its 64px size). Pages pad by
-   * `--nav-clearance` so the bar and the button never cover content.
-   */
+  /* Errors and destructive actions only */
+  --danger: #d4402c;
+  --danger-ink: #b42318;
+  --danger-soft: #fdecea;
+
+  /* Heatmap steps, from "nothing logged" to "over goal" */
+  --heat-0: #ebefea;
+  --heat-1: #c5ebd5;
+  --heat-2: #6fcf97;
+  --heat-3: #1faf6a;
+  --heat-4: #f08a24;
+
+  /* Bottom navigation: a 72px bar plus the raised centre button. */
   --nav-bar: 4.5rem;
-  --nav-lift: 2rem;
+  --nav-lift: 1.75rem;
   --nav-safe: max(env(safe-area-inset-bottom), 0.5rem);
-  --nav-clearance: calc(var(--nav-bar) + var(--nav-lift) + var(--nav-safe) + 1.25rem);
+  --nav-clearance: calc(var(--nav-bar) + var(--nav-lift) + var(--nav-safe) + 0.75rem);
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --background: #0d0f0e;
-  --surface: #171a18;
-  --surface-2: #1d211e;
-  --foreground: #f2f3ef;
-  --muted: #9a9c93;
-  --line: #2a2e2a;
-  --track: #242825;
-  --shadow: 0 1px 2px rgb(0 0 0 / 0.45), 0 16px 40px -20px rgb(0 0 0 / 0.75);
-  --hero-shadow: 0 2px 4px rgb(0 0 0 / 0.5), 0 30px 70px -34px rgb(0 0 0 / 0.95);
+  --background: #0e1411;
+  --surface: #18201b;
+  --surface-2: #1d2620;
+  --foreground: #eef3ef;
+  --muted: #9aa79f;
+  --line: #26302a;
+  --track: #232c26;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.35);
+  --hero-shadow: 0 1px 2px rgb(0 0 0 / 0.45), 0 12px 32px rgb(0 0 0 / 0.45);
+  --scrim: rgb(0 0 0 / 0.6);
 
-  --accent-ink: #86efac;
-  --accent-soft: #0f2a1b;
-  --protein-ink: #7dd3fc;
-  --carbs-ink: #fcd34d;
-  --fat-ink: #fda4af;
+  --primary: #34c77f;
+  --on-primary: #0b2a1f;
+  --accent: #34c77f;
+  --accent-ink: #5ed99a;
+  --accent-soft: #163322;
 
-  --heat-0: #242825;
-  --heat-1: #14532d;
-  --heat-2: #166534;
-  --heat-3: #92400e;
-  --heat-4: #9f1239;
+  --protein: #ff7e6b;
+  --protein-ink: #ff9a8a;
+  --protein-soft: #3a1d18;
+  --carbs: #ffb938;
+  --carbs-ink: #ffc75e;
+  --carbs-soft: #3a2b10;
+  --fat: #6ea2ff;
+  --fat-ink: #8db6ff;
+  --fat-soft: #172540;
+  --fiber: #ae95ff;
+  --fiber-ink: #c2afff;
+  --fiber-soft: #2a2140;
+
+  --over: #f5a54a;
+  --over-ink: #f7b96b;
+  --over-soft: #3a2812;
+
+  --danger: #ff6b5b;
+  --danger-ink: #ff8a7d;
+  --danger-soft: #3a1b17;
+
+  --heat-0: #232c26;
+  --heat-1: #1d4a32;
+  --heat-2: #23804f;
+  --heat-3: #34c77f;
+  --heat-4: #f5a54a;
 }
 
 @theme inline {
@@ -91,23 +129,36 @@
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-track: var(--track);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
   --color-accent-soft: var(--accent-soft);
   --color-protein: var(--protein);
   --color-protein-ink: var(--protein-ink);
+  --color-protein-soft: var(--protein-soft);
   --color-carbs: var(--carbs);
   --color-carbs-ink: var(--carbs-ink);
+  --color-carbs-soft: var(--carbs-soft);
   --color-fat: var(--fat);
   --color-fat-ink: var(--fat-ink);
+  --color-fat-soft: var(--fat-soft);
   --color-fiber: var(--fiber);
+  --color-fiber-ink: var(--fiber-ink);
+  --color-fiber-soft: var(--fiber-soft);
+  --color-over: var(--over);
+  --color-over-ink: var(--over-ink);
+  --color-over-soft: var(--over-soft);
+  --color-danger: var(--danger);
+  --color-danger-ink: var(--danger-ink);
+  --color-danger-soft: var(--danger-soft);
   --color-heat-0: var(--heat-0);
   --color-heat-1: var(--heat-1);
   --color-heat-2: var(--heat-2);
   --color-heat-3: var(--heat-3);
   --color-heat-4: var(--heat-4);
   --font-sans: var(--font-app-sans);
-  --font-mono: var(--font-app-mono);
+  --font-display: var(--font-app-display);
   --shadow-card: var(--shadow);
   --shadow-hero: var(--hero-shadow);
 }
@@ -125,18 +176,96 @@ body {
   outline-offset: 2px;
 }
 
-/* Bouncing bars shown while the AI is speaking. */
-@keyframes speak {
-  0%,
-  100% {
-    height: 25%;
+/* Bottom padding for scrollable pages: clears the nav and its raised button. */
+.pb-nav {
+  padding-bottom: var(--nav-clearance);
+}
+
+/*
+ * One type scale for the whole app: Outfit for headings and numbers,
+ * Figtree (the body font) for everything you read.
+ */
+@layer components {
+  .page-title {
+    font-family: var(--font-app-display);
+    font-size: 1.75rem;
+    line-height: 1.1;
+    font-weight: 700;
+    letter-spacing: -0.015em;
   }
-  50% {
-    height: 100%;
+
+  .section-title {
+    font-family: var(--font-app-display);
+    font-size: 1.25rem;
+    line-height: 1.2;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  /* Small secondary label (no shouting capitals). */
+  .label-caps {
+    font-size: 0.75rem;
+    line-height: 1.2;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .num-hero {
+    font-family: var(--font-app-display);
+    font-size: 3.75rem;
+    line-height: 0.95;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .num-xl {
+    font-family: var(--font-app-display);
+    font-size: 2.5rem;
+    line-height: 1;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .num-lg {
+    font-family: var(--font-app-display);
+    font-size: 1.625rem;
+    line-height: 1.05;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .num-md {
+    font-family: var(--font-app-display);
+    font-size: 1.125rem;
+    line-height: 1.1;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Elevated white card: the default surface. */
+  .card {
+    border-radius: 1.5rem;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
+
+  /* Buttons press down a touch. */
+  .press {
+    transition:
+      transform 120ms ease-out,
+      background-color 150ms,
+      color 150ms,
+      opacity 150ms;
+  }
+  .press:active:not(:disabled) {
+    transform: scale(0.97);
   }
 }
 
-/* Waveform bars on the Live screen. */
+/* Bouncing bars shown while the AI is speaking. */
 @keyframes wave {
   0%,
   100% {
@@ -144,70 +273,6 @@ body {
   }
   50% {
     transform: scaleY(1);
-  }
-}
-
-/* Slow, soft pulse behind the raised Live button. */
-@keyframes live-pulse {
-  0%,
-  100% {
-    transform: scale(1);
-    opacity: 0.45;
-  }
-  50% {
-    transform: scale(1.14);
-    opacity: 0.8;
-  }
-}
-
-/* Bottom padding for scrollable pages: clears the nav and its raised button. */
-.pb-nav {
-  padding-bottom: var(--nav-clearance);
-}
-
-/*
- * One shared type scale for the whole app:
- * small, light uppercase labels + big, tight, tabular numbers.
- */
-@layer components {
-  .page-title {
-    font-size: 1.75rem;
-    line-height: 1.12;
-    font-weight: 700;
-    letter-spacing: -0.035em;
-  }
-
-  .label-caps {
-    font-size: 0.6875rem;
-    line-height: 1.1;
-    font-weight: 500;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-
-  .num-xl {
-    font-size: 2.5rem;
-    line-height: 1;
-    font-weight: 700;
-    letter-spacing: -0.045em;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .num-lg {
-    font-size: 1.75rem;
-    line-height: 1.05;
-    font-weight: 700;
-    letter-spacing: -0.035em;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .num-md {
-    font-size: 1.25rem;
-    line-height: 1.1;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    font-variant-numeric: tabular-nums;
   }
 }
 
@@ -240,6 +305,13 @@ body {
   }
 }
 
+/* Scrims and overlays. */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
 /* Bottom sheet sliding in. */
 @keyframes sheet-in {
   from {
@@ -250,12 +322,49 @@ body {
   }
 }
 
+/* A freshly logged row or a goal reached: one soft pop. */
+@keyframes pop {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* The Live camera opening out of the centre button. */
+@keyframes iris {
+  from {
+    clip-path: circle(0% at 50% 100%);
+  }
+  to {
+    clip-path: circle(150% at 50% 100%);
+  }
+}
+
+/* Live scan corners settling in as the camera "focuses". */
+@keyframes focus-in {
+  from {
+    transform: scale(1.08);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
 /* Fade the top of the live transcript into the camera image. */
 .mask-fade-top {
   mask-image: linear-gradient(to bottom, transparent 0, black 2.5rem);
 }
 
-/* Scrollable skeleton placeholder. */
+/* Loading placeholder. */
 .skeleton {
   position: relative;
   overflow: hidden;
@@ -266,13 +375,13 @@ body {
   position: absolute;
   inset: 0;
   transform: translateX(-100%);
-  background-image: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.35), transparent);
+  background-image: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.5), transparent);
   animation: shimmer 1.6s infinite;
   content: "";
 }
 
 :where([data-theme="dark"]) .skeleton::after {
-  background-image: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.08), transparent);
+  background-image: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.06), transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {
