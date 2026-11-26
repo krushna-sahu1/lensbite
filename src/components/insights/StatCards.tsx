@@ -1,85 +1,139 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { FlameIcon, SparkIcon, TargetIcon } from "@/components/icons";
+import { CheckIcon } from "@/components/icons";
+import { isOnTarget, type DayTotals, type PeriodStats, type Period } from "@/lib/storage";
 import { useCountUp } from "@/lib/use-count-up";
-import type { PeriodStats } from "@/lib/storage";
 
 /**
- * The headline numbers for the selected period: average, best day, days on
- * target, the current streak and how the period compares with the one before.
+ * The period at a glance, framed positively: how many logged days stayed
+ * within the goal, the average on those days, and (for a week) one dot per day.
  */
+export function PeriodSummary({
+  days,
+  goal,
+  period,
+  todayKey,
+}: {
+  days: DayTotals[];
+  goal: number;
+  period: Period;
+  todayKey: string;
+}) {
+  const logged = days.filter((d) => d.logged);
+  const onTarget = logged.filter((d) => isOnTarget(d, goal)).length;
+  const average = logged.length ? Math.round(logged.reduce((sum, d) => sum + d.calories, 0) / logged.length) : 0;
+  const diff = goal - average;
+
+  let headline: string;
+  let detail: string;
+  if (period === "day") {
+    const day = days[0];
+    headline = day?.logged ? `${day.calories.toLocaleString()} kcal` : "Nothing logged";
+    detail = !day?.logged
+      ? "Log a meal and this day fills in."
+      : day.calories <= goal
+        ? `${(goal - day.calories).toLocaleString()} under your ${goal.toLocaleString()} kcal goal.`
+        : `${(day.calories - goal).toLocaleString()} over your goal. One day doesn’t make a trend.`;
+  } else if (!logged.length) {
+    headline = "A fresh start";
+    detail = `Nothing logged this ${period} yet.`;
+  } else {
+    headline = `${onTarget} of ${logged.length} day${logged.length === 1 ? "" : "s"}`;
+    detail = `Averaging ${average.toLocaleString()} kcal on logged days, ${Math.abs(diff).toLocaleString()} ${
+      diff >= 0 ? "under" : "over"
+    } your goal.`;
+  }
+
+  return (
+    <section aria-label="Summary" className="rounded-3xl bg-primary p-5 text-on-primary">
+      <p className="text-[13px] font-bold opacity-75">{period === "day" ? "That day" : "Within your goal"}</p>
+      <p className="mt-1 font-display text-[2.5rem] font-bold leading-none tracking-tight">{headline}</p>
+      <p className="mt-2 text-[15px] leading-snug opacity-85">{detail}</p>
+
+      {period === "week" && (
+        <ul className="mt-4 grid grid-cols-7 gap-1.5 text-center" aria-label="Each day this week">
+          {days.map((day) => {
+            const over = day.logged && day.calories > goal;
+            const future = day.day > todayKey;
+            const label = day.date.toLocaleDateString([], { weekday: "narrow" });
+            return (
+              <li key={day.day} className="flex flex-col items-center gap-1.5">
+                <span
+                  className={`flex size-8 items-center justify-center rounded-full ${
+                    !day.logged
+                      ? `border-2 border-dashed ${future ? "border-on-primary/20" : "border-on-primary/45"}`
+                      : over
+                        ? "border-2 border-over text-over font-display text-sm font-bold"
+                        : "bg-accent text-[#0b2a1f]"
+                  }`}
+                  aria-label={`${day.date.toLocaleDateString([], { weekday: "long" })}: ${
+                    !day.logged ? "nothing logged" : over ? "over goal" : "within goal"
+                  }`}
+                >
+                  {day.logged && !over && <CheckIcon width={15} height={15} strokeWidth={3.2} />}
+                  {over && "+"}
+                </span>
+                <span className={`text-[11px] ${day.day === todayKey ? "font-bold" : "font-medium opacity-70"}`} aria-hidden="true">
+                  {label}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+/** The headline numbers for the selected period. */
 export function StatCards({
   stats,
-  goal,
   days,
+  loggedDays,
   previousLabel,
 }: {
   stats: PeriodStats;
-  goal: number;
   /** Number of days in the period. */
   days: number;
+  loggedDays: number;
   /** How the previous period is named, e.g. "last week". */
   previousLabel: string;
 }) {
   const best = stats.bestDay;
+  const change = stats.changePercent;
 
   return (
-    <div className="grid grid-cols-2 gap-3">
+    <div className="grid grid-cols-2 gap-2.5">
       <StatCard
         label="Daily average"
-        value={stats.averageCalories.toLocaleString()}
         numeric={stats.averageCalories}
         unit="kcal"
-        hint={`Goal ${goal.toLocaleString()}`}
-        icon={<FlameIcon width={16} height={16} />}
-        tone="bg-carbs/15 text-carbs-ink"
+        hint={`${stats.totalCalories.toLocaleString()} kcal in total`}
       />
       <StatCard
-        label="Best day"
-        value={best ? best.date.toLocaleDateString([], { day: "numeric", month: "short" }) : "—"}
+        label={`Compared with ${previousLabel}`}
+        value={change === null ? "—" : `${change > 0 ? "+" : ""}${change}%`}
+        hint={
+          change === null
+            ? "Nothing to compare yet"
+            : change < 0
+              ? "fewer calories"
+              : change > 0
+                ? "more calories"
+                : "the same"
+        }
+      />
+      <StatCard
+        label="Days logged"
+        numeric={loggedDays}
+        unit={`of ${days}`}
+        hint={loggedDays === days ? "Every single day" : "Each one counts"}
+      />
+      <StatCard
+        label="Biggest day"
+        value={best ? best.date.toLocaleDateString([], { weekday: "short", day: "numeric" }) : "—"}
         hint={best ? `${best.calories.toLocaleString()} kcal` : "Nothing logged yet"}
-        icon={<SparkIcon width={16} height={16} />}
-        tone="bg-accent/15 text-accent-ink"
       />
-      <StatCard
-        label="Days on target"
-        value={String(stats.daysOnTarget)}
-        numeric={stats.daysOnTarget}
-        unit={stats.daysOnTarget === 1 ? "day" : "days"}
-        hint={`of ${days} in this period`}
-        icon={<TargetIcon width={16} height={16} />}
-        tone="bg-protein/15 text-protein-ink"
-      />
-      <StatCard
-        label="Streak"
-        value={String(stats.streak)}
-        numeric={stats.streak}
-        unit={stats.streak === 1 ? "day" : "days"}
-        hint="on target in a row"
-        icon={<FlameIcon width={16} height={16} />}
-        tone="bg-fat/15 text-fat-ink"
-      />
-
-      <div className="col-span-2 rounded-[1.5rem] bg-gradient-to-br from-accent-soft via-surface to-surface-2 p-4 shadow-card ring-1 ring-accent/15">
-        <p className="label-caps">Compared with {previousLabel}</p>
-        {stats.changePercent === null ? (
-          <p className="mt-1 text-lg font-semibold">No comparison yet</p>
-        ) : (
-          <p className="mt-1 flex items-baseline gap-2">
-            <span className="num-lg">
-              {stats.changePercent > 0 ? "+" : ""}
-              {stats.changePercent}%
-            </span>
-            <span className="text-sm text-muted">
-              {stats.changePercent > 0 ? "more calories" : stats.changePercent < 0 ? "fewer calories" : "the same"}
-            </span>
-          </p>
-        )}
-        <p className="mt-0.5 text-xs text-muted tabular-nums">
-          {stats.totalCalories.toLocaleString()} kcal in this period
-        </p>
-      </div>
     </div>
   );
 }
@@ -90,30 +144,21 @@ function StatCard({
   numeric,
   unit,
   hint,
-  icon,
-  tone,
 }: {
   label: string;
-  value: string;
+  value?: string;
   numeric?: number;
   unit?: string;
   hint?: string;
-  icon: ReactNode;
-  tone: string;
 }) {
   return (
-    <div className="rounded-[1.5rem] bg-gradient-to-b from-surface to-surface-2 p-4 shadow-card ring-1 ring-line">
-      <div className="flex items-center gap-2">
-        <span className={`flex size-8 items-center justify-center rounded-xl ${tone}`} aria-hidden="true">
-          {icon}
-        </span>
-        <p className="label-caps">{label}</p>
-      </div>
-      <p className="mt-2 flex items-baseline gap-1">
+    <div className="card rounded-[1.25rem] p-4">
+      <p className="label-caps truncate">{label}</p>
+      <p className="mt-1 flex items-baseline gap-1">
         <span className="num-lg">{numeric !== undefined ? <CountUp value={numeric} /> : value}</span>
-        {unit && <span className="text-[11px] font-medium text-muted">{unit}</span>}
+        {unit && <span className="text-xs font-semibold text-muted">{unit}</span>}
       </p>
-      {hint && <p className="mt-0.5 truncate text-xs text-muted">{hint}</p>}
+      {hint && <p className="mt-0.5 truncate text-xs font-semibold text-muted">{hint}</p>}
     </div>
   );
 }

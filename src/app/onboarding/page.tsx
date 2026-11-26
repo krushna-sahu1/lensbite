@@ -22,7 +22,7 @@ import {
 import { localDateKey } from "@/lib/nutrition";
 
 const INPUT =
-  "h-11 w-full rounded-xl border border-line bg-background px-3 tabular-nums outline-none transition focus:border-accent-ink";
+  "h-12 w-full rounded-2xl border border-transparent bg-background px-4 tabular-nums outline-none transition focus:border-accent-ink";
 
 /** Pill-style single choice. */
 function Choice<T extends string | number>({
@@ -40,7 +40,7 @@ function Choice<T extends string | number>({
 }) {
   return (
     <div>
-      <p className="text-sm font-medium">{label}</p>
+      <p className="text-sm font-bold">{label}</p>
       <div role="radiogroup" aria-label={label} className={`mt-1.5 grid gap-1.5 ${columns === 3 ? "grid-cols-3" : columns === 1 ? "grid-cols-1" : "grid-cols-2"}`}>
         {options.map((o) => {
           const active = o.value === value;
@@ -51,8 +51,8 @@ function Choice<T extends string | number>({
               role="radio"
               aria-checked={active}
               onClick={() => onChange(o.value)}
-              className={`min-h-11 rounded-xl px-3 py-2 text-left text-sm transition ${
-                active ? "bg-foreground text-background" : "bg-track hover:brightness-95"
+              className={`min-h-12 rounded-2xl px-3.5 py-2 text-left text-sm transition ${
+                active ? "bg-primary text-on-primary" : "bg-track hover:brightness-95"
               }`}
             >
               <span className="block font-semibold">{o.label}</span>
@@ -182,8 +182,8 @@ function OnboardingForm({ available, profile, lastKg }: { available: boolean; pr
       </header>
 
       {!available && (
-        <p role="alert" className="mb-4 rounded-2xl bg-fat/15 px-4 py-3 text-sm text-fat-ink">
-          Goal setup needs a database update that hasn&apos;t been applied yet. You can still set goals by hand in Settings.
+        <p role="alert" className="mb-4 rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger-ink">
+          Goal setup needs a database update that hasn&apos;t been applied yet. You can still set goals by hand in Profile.
         </p>
       )}
 
@@ -289,12 +289,12 @@ function OnboardingForm({ available, profile, lastKg }: { available: boolean; pr
       </Card>
 
       {plan && (
-        <Card className="mt-4">
-          <p className="label-caps">Your daily targets</p>
-          <p className="mt-2 text-4xl font-semibold tracking-tight tabular-nums">
-            {plan.goals.calories.toLocaleString()} <span className="text-base font-medium text-muted">kcal</span>
+        <section className="mt-4 rounded-3xl bg-primary p-5 text-on-primary" aria-label="Your daily targets">
+          <p className="text-[13px] font-bold opacity-75">Your daily targets</p>
+          <p className="mt-1 font-display text-5xl font-bold tracking-tight tabular-nums">
+            {plan.goals.calories.toLocaleString()} <span className="text-lg font-semibold opacity-75">kcal</span>
           </p>
-          <p className="mt-1 text-sm text-muted">
+          <p className="mt-1 text-sm opacity-85">
             You burn about {plan.maintenance.toLocaleString()} kcal a day.
             {plan.floored && " We didn't go lower than a safe minimum, so progress may be slower than the rate you picked."}
           </p>
@@ -305,33 +305,33 @@ function OnboardingForm({ available, profile, lastKg }: { available: boolean; pr
               ["Fat", plan.goals.fat_g],
               ["Fiber", plan.goals.fiber_g],
             ].map(([label, grams]) => (
-              <div key={label} className="rounded-2xl bg-track/70 py-2.5">
-                <dd className="text-lg font-semibold tabular-nums">{grams}g</dd>
-                <dt className="text-[11px] text-muted">{label}</dt>
+              <div key={label} className="rounded-2xl bg-on-primary/10 py-2.5">
+                <dd className="font-display text-lg font-bold tabular-nums">{grams}g</dd>
+                <dt className="text-[11px] font-semibold opacity-75">{label}</dt>
               </div>
             ))}
           </dl>
-          <p className="mt-3 text-xs text-muted">
+          <p className="mt-3 text-xs opacity-75">
             A starting point from the Mifflin-St Jeor formula, not medical advice. Log your weight and adjust after a few weeks.
           </p>
-        </Card>
+        </section>
       )}
 
       {error && (
-        <p role="alert" className="mt-4 rounded-2xl bg-fat/15 px-4 py-3 text-sm text-fat-ink">
+        <p role="alert" className="mt-4 rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger-ink">
           {error}
         </p>
       )}
 
       <div className="mt-4 flex gap-3">
-        <button type="button" onClick={() => void skip()} disabled={busy || !available} className="min-h-12 rounded-2xl px-4 text-sm font-medium text-muted transition hover:bg-track disabled:opacity-50">
+        <button type="button" onClick={() => void skip()} disabled={busy || !available} className="press min-h-12 rounded-full px-5 text-sm font-bold text-muted hover:bg-track disabled:opacity-50">
           Not now
         </button>
         <button
           type="button"
           onClick={() => void save()}
           disabled={busy || !available}
-          className="min-h-12 flex-1 rounded-2xl bg-foreground font-semibold text-background transition active:scale-[0.98] disabled:opacity-50"
+          className="min-h-12 flex-1 rounded-full bg-primary font-semibold text-on-primary transition active:scale-[0.98] disabled:opacity-50"
         >
           {busy ? "Saving…" : plan ? "Use these goals" : "Fill in the details"}
         </button>

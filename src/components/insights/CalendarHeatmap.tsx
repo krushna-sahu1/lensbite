@@ -6,20 +6,20 @@ const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 const LEGEND = [
   { className: "bg-heat-0", label: "Nothing logged" },
-  { className: "bg-heat-1/80", label: "Under half the goal" },
-  { className: "bg-heat-2/70", label: "Half to the goal" },
-  { className: "bg-heat-3/70", label: "Just over the goal" },
-  { className: "bg-heat-4/70", label: "Well over the goal" },
+  { className: "bg-heat-1", label: "Under half the goal" },
+  { className: "bg-heat-2", label: "Half to most of the goal" },
+  { className: "bg-heat-3", label: "Close to the goal" },
+  { className: "bg-heat-4", label: "Over the goal" },
 ];
 
 /** Background step for a day, based on how much of the goal it hit. */
 function heatClass(day: DayTotals | undefined, goal: number): string {
   if (!day?.logged || goal <= 0) return "bg-heat-0";
   const ratio = day.calories / goal;
-  if (ratio < 0.5) return "bg-heat-1/80";
-  if (ratio <= 1) return "bg-heat-2/70";
-  if (ratio <= 1.25) return "bg-heat-3/70";
-  return "bg-heat-4/70";
+  if (ratio < 0.5) return "bg-heat-1";
+  if (ratio < 0.85) return "bg-heat-2";
+  if (ratio <= 1) return "bg-heat-3 text-[#0b2a1f]";
+  return "bg-heat-4 text-[#3a2400]";
 }
 
 /**
@@ -89,14 +89,14 @@ export function CalendarHeatmap({
       </div>
 
       <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5">
-        <span className="label-caps">Less</span>
+        <span className="label-caps">Nothing</span>
         {LEGEND.map((step) => (
           <span key={step.label} className="flex items-center gap-1.5">
             <span className={`size-3 rounded ${step.className}`} aria-hidden="true" />
             <span className="sr-only">{step.label}</span>
           </span>
         ))}
-        <span className="label-caps">More</span>
+        <span className="label-caps">Over goal</span>
       </div>
     </div>
   );

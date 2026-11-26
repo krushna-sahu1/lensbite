@@ -59,20 +59,20 @@ export function WeekChart({
           <BarChart data={data} margin={{ top: 24, right: 32, bottom: 0, left: -8 }} accessibilityLayer barCategoryGap="26%">
             <defs>
               <linearGradient id={`${uid}-today`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor={colors.accent ?? "#4ade80"} />
-                <stop offset="100%" stopColor={colors.accentInk ?? "#15803d"} />
+                <stop offset="0%" stopColor={colors.accent ?? "#1faf6a"} />
+                <stop offset="100%" stopColor={colors.accentInk ?? "#137a48"} />
               </linearGradient>
               <linearGradient id={`${uid}-bar`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor={colors.accent ?? "#4ade80"} stopOpacity={0.9} />
-                <stop offset="100%" stopColor={colors.accent ?? "#4ade80"} stopOpacity={0.42} />
+                <stop offset="0%" stopColor={colors.accent ?? "#1faf6a"} stopOpacity={1} />
+                <stop offset="100%" stopColor={colors.accent ?? "#1faf6a"} stopOpacity={0.85} />
               </linearGradient>
               <linearGradient id={`${uid}-over`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor={colors.carbs ?? "#fbbf24"} />
-                <stop offset="100%" stopColor={colors.fat ?? "#fb7185"} />
+                <stop offset="0%" stopColor={colors.over ?? "#f08a24"} />
+                <stop offset="100%" stopColor={colors.over ?? "#f08a24"} />
               </linearGradient>
               <linearGradient id={`${uid}-empty`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor={colors.track ?? "#eceee9"} />
-                <stop offset="100%" stopColor={colors.track ?? "#eceee9"} stopOpacity={0.6} />
+                <stop offset="0%" stopColor={colors.track ?? "#ebefea"} />
+                <stop offset="100%" stopColor={colors.track ?? "#ebefea"} stopOpacity={0.6} />
               </linearGradient>
             </defs>
 
@@ -98,7 +98,7 @@ export function WeekChart({
             <ReferenceLine
               y={goal}
               stroke={colors.muted}
-              strokeOpacity={0.32}
+              strokeOpacity={0.6}
               strokeDasharray="3 5"
               strokeWidth={1}
             />
@@ -125,7 +125,7 @@ export function WeekChart({
                           : `url(#${uid}-bar)`
                         : `url(#${uid}-over)`
                   }
-                  stroke={point.isToday ? (colors.accentInk ?? "#15803d") : "none"}
+                  stroke={point.isToday ? (colors.accentInk ?? "#137a48") : "none"}
                   strokeWidth={point.isToday ? 1 : 0}
                 />
               ))}
@@ -145,15 +145,15 @@ export function WeekChart({
             <button
               type="button"
               onClick={() => onSelectDay(point.key)}
-              className={`flex min-h-12 w-full flex-col items-center justify-center rounded-xl px-1 py-1.5 text-center transition active:scale-95 ${
+              className={`flex min-h-12 w-full flex-col items-center justify-center rounded-2xl px-1 py-1.5 text-center transition active:scale-95 ${
                 point.isToday
-                  ? "bg-accent-soft ring-1 ring-accent/25"
-                  : "bg-track hover:brightness-95"
+                  ? "bg-accent-soft"
+                  : "bg-background hover:bg-track"
               }`}
               aria-label={`${point.full}: ${point.calories.toLocaleString()} calories. Show that day's meals.`}
             >
               <span
-                className={`block text-[10px] font-medium uppercase tracking-wide ${
+                className={`block text-[10px] font-medium ${
                   point.isToday ? "text-accent-ink" : "text-muted"
                 }`}
               >
@@ -185,7 +185,7 @@ function BarValueLabel({
       x={Number(x) + Number(width) / 2}
       y={Number(y) - 7}
       textAnchor="middle"
-      fill={colors.muted ?? "#6d6f68"}
+      fill={colors.muted ?? "#5e6a63"}
       fontSize={10}
       fontWeight={700}
     >

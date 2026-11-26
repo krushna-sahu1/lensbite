@@ -49,8 +49,8 @@ export function DaySheet({
               <div
                 className={`h-full rounded-full transition-[width] duration-500 ${
                   percent > 100
-                    ? "bg-gradient-to-r from-carbs to-fat"
-                    : "bg-gradient-to-r from-accent to-accent-ink"
+                    ? "bg-over"
+                    : "bg-accent"
                 }`}
                 style={{ width: `${Math.min(100, percent)}%` }}
               />
@@ -58,7 +58,7 @@ export function DaySheet({
           </div>
 
           {day.meals.length === 0 ? (
-            <p className="rounded-2xl border border-dashed border-line px-4 py-8 text-center text-sm text-muted">
+            <p className="rounded-2xl bg-background px-4 py-8 text-center text-sm text-muted">
               Nothing was logged on this day.
             </p>
           ) : (
@@ -73,10 +73,10 @@ export function DaySheet({
                       disabled={!onEditMeal}
                       onClick={() => onEditMeal?.(meal)}
                       aria-label={onEditMeal ? `Edit ${meal.name}` : undefined}
-                      className="flex w-full items-start gap-3 rounded-2xl bg-track/60 p-3.5 text-left transition hover:bg-track disabled:cursor-default disabled:hover:bg-track/60"
+                      className="flex w-full items-start gap-3 rounded-2xl bg-background p-3.5 text-left transition hover:bg-track disabled:cursor-default disabled:hover:bg-background"
                     >
                       <span
-                        className={`flex size-10 shrink-0 items-center justify-center rounded-2xl ring-1 ${meta.badge}`}
+                        className={`flex size-10 shrink-0 items-center justify-center rounded-2xl ${meta.badge}`}
                         aria-hidden="true"
                       >
                         <Icon width={18} height={18} strokeWidth={1.9} />
@@ -88,7 +88,7 @@ export function DaySheet({
                             {new Date(meal.loggedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}
                           </span>
                         </div>
-                        <p className="mt-1 font-semibold tracking-tight">{meal.name}</p>
+                        <p className="mt-1 font-semibold">{meal.name}</p>
                         <p className="mt-0.5 text-xs text-muted tabular-nums">
                           P {meal.protein_g}g · C {meal.carbs_g}g · F {meal.fat_g}g · Fiber {meal.fiber_g}g
                         </p>
@@ -109,7 +109,7 @@ export function DaySheet({
             <button
               type="button"
               onClick={() => onAddMeal(day)}
-              className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-2xl bg-track font-semibold transition hover:brightness-95 active:scale-[0.98]"
+              className="press mt-4 inline-flex min-h-12 w-full items-center justify-center gap-1.5 rounded-full bg-primary font-bold text-on-primary"
             >
               <PlusIcon width={16} height={16} />
               Add a meal to this day

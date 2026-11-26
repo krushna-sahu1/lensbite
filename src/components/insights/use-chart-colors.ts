@@ -10,6 +10,8 @@ import { useEffect, useState } from "react";
 const CHART_VARS = {
   accent: "--accent",
   accentInk: "--accent-ink",
+  over: "--over",
+  primary: "--primary",
   protein: "--protein",
   carbs: "--carbs",
   fat: "--fat",

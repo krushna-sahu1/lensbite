@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import { CameraIcon, GoogleIcon, SparkIcon } from "@/components/icons";
+import { BowlIcon, CheckIcon, GoogleIcon, LogoMark } from "@/components/icons";
+import { Ring } from "@/components/ui";
 import { createClient } from "@/lib/supabase/client";
 
 const noSubscribe = () => () => {};
@@ -46,79 +47,84 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="relative flex min-h-dvh w-full flex-col justify-center overflow-hidden px-4 pb-16 pt-[max(env(safe-area-inset-top),1.5rem)]">
-      {/* Soft background glow. */}
-      <div
-        className="pointer-events-none absolute -top-32 left-1/2 size-80 -translate-x-1/2 rounded-full bg-accent/25 blur-3xl"
-        aria-hidden="true"
-      />
-      <div
-        className="pointer-events-none absolute -bottom-24 -right-16 size-64 rounded-full bg-protein/15 blur-3xl"
-        aria-hidden="true"
-      />
+    <main className="relative mx-auto flex min-h-dvh w-full max-w-md flex-col overflow-hidden px-5 pb-[max(env(safe-area-inset-bottom),2rem)] pt-[max(env(safe-area-inset-top),2.5rem)]">
+      <div className="flex items-center gap-2.5">
+        <span className="flex size-10 items-center justify-center rounded-xl bg-[#0f3b2c] text-[#34c77f]" aria-hidden="true">
+          <LogoMark width={24} height={24} strokeWidth={2.2} />
+        </span>
+        <span className="font-display text-[22px] font-bold">LensBite</span>
+      </div>
 
-      <div className="relative mx-auto w-full max-w-sm">
-        <div className="flex flex-col items-center text-center">
-          <span className="flex size-16 items-center justify-center rounded-3xl bg-foreground text-background shadow-xl">
-            <CameraIcon width={28} height={28} />
+      {/* A peek at the app: what you get after signing in. */}
+      <div className="relative mt-8 h-64 shrink-0" aria-hidden="true">
+        <div className="card absolute left-1 top-2 flex w-[15rem] -rotate-3 items-center justify-between p-4 animate-[fade-up_0.5s_ease-out]">
+          <span>
+            <span className="num-xl block text-[2.125rem]">1,240</span>
+            <span className="text-[13px] font-semibold text-muted">Calories left</span>
           </span>
-          <h1 className="mt-5 text-3xl font-semibold tracking-tight">
-            Lens<span className="text-accent-ink">Bite</span>
-          </h1>
-          <p className="mt-2 text-pretty text-sm leading-relaxed text-muted">
-            Point your camera at your food and ask. The AI tells you what&apos;s in it and logs it for you.
-          </p>
+          <Ring value={0.41} size={64} stroke={9} color="var(--accent)" track="var(--track)" />
         </div>
+        <div className="card absolute right-0 top-[6.5rem] flex w-[15.5rem] rotate-2 items-center gap-3 p-3.5 animate-[fade-up_0.6s_ease-out]">
+          <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-carbs-soft text-carbs-ink">
+            <BowlIcon width={24} height={24} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-[15px] font-bold">Paneer tikka bowl</span>
+            <span className="block text-[13px] text-muted">640 kcal · P 24g</span>
+          </span>
+          <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-accent text-white">
+            <CheckIcon width={14} height={14} strokeWidth={3.4} />
+          </span>
+        </div>
+        <p className="absolute bottom-0 left-4 max-w-[15rem] rounded-[1.25rem] rounded-bl-md bg-primary px-4 py-3 text-sm leading-snug text-on-primary shadow-hero animate-[fade-up_0.7s_ease-out]">
+          “Logged. You’ve got 1,240 left, and dinner’s wide open.”
+        </p>
+      </div>
 
-        <ul className="mt-8 space-y-2.5">
-          <Feature text="Talk it through — ask follow-ups mid-bite" />
-          <Feature text="Scan a nutrition label and get a 0–10 score" />
-          <Feature text="Weekly and monthly insights from your log" />
-        </ul>
+      <div className="mt-8">
+        <h1 className="font-display text-[2.25rem] font-bold leading-[1.08] tracking-tight">
+          Point your camera.
+          <br />
+          Know what you eat.
+        </h1>
+        <p className="mt-3 text-pretty text-base leading-relaxed text-muted">
+          Ask out loud and get calories and macros back. LensBite logs the meal when you say so. No searching, no weighing.
+        </p>
+      </div>
 
+      <div className="mt-auto pt-8">
         <button
           type="button"
           onClick={() => void signInWithGoogle()}
           disabled={signingIn}
           aria-busy={signingIn}
-          className="mt-8 flex min-h-14 w-full items-center justify-center gap-3 rounded-2xl bg-foreground px-5 text-base font-semibold text-background shadow-xl transition active:scale-[0.98] disabled:opacity-60"
+          className="press flex min-h-14 w-full items-center justify-center gap-3 rounded-full bg-primary px-5 text-base font-bold text-on-primary disabled:opacity-60"
         >
           {signingIn ? (
             <>
               <span
-                className="h-5 w-5 animate-spin rounded-full border-2 border-background/40 border-t-background"
+                className="size-5 animate-spin rounded-full border-2 border-on-primary/40 border-t-on-primary"
                 aria-hidden="true"
               />
               Signing in…
             </>
           ) : (
             <>
-              <GoogleIcon />
+              <span className="flex size-7 items-center justify-center rounded-full bg-white" aria-hidden="true">
+                <GoogleIcon width={16} height={16} />
+              </span>
               Continue with Google
             </>
           )}
         </button>
-        <p className="mt-3 text-center text-xs text-muted">
-          We only use your Google account to sign you in. Nothing is posted there.
-        </p>
+        <p className="mt-3 text-center text-xs text-muted">Google only signs you in. Nothing is ever posted.</p>
 
         {(error || callbackError) && (
-          <p role="alert" className="mt-4 rounded-2xl bg-fat/15 px-4 py-3 text-center text-sm text-fat-ink">
+          <p role="alert" className="mt-4 rounded-2xl bg-danger-soft px-4 py-3 text-center text-sm text-danger-ink">
             {error || callbackError}
           </p>
         )}
       </div>
     </main>
-  );
-}
-
-function Feature({ text }: { text: string }) {
-  return (
-    <li className="flex items-center gap-3 rounded-2xl bg-surface/70 px-4 py-3 text-sm shadow-card ring-1 ring-line backdrop-blur">
-      <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent-ink">
-        <SparkIcon width={14} height={14} />
-      </span>
-      <span className="min-w-0">{text}</span>
-    </li>
   );
 }

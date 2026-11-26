@@ -49,9 +49,9 @@ export function MacroDonut({ totals }: { totals: Nutrients }) {
   const total = data.reduce((sum, entry) => sum + entry.value, 0);
   const shown = Math.round(useCountUp(total));
   const fill = {
-    protein: colors.protein ?? "#38bdf8",
-    carbs: colors.carbs ?? "#fbbf24",
-    fat: colors.fat ?? "#fb7185",
+    protein: colors.protein ?? "#ff6a55",
+    carbs: colors.carbs ?? "#ffae1f",
+    fat: colors.fat ?? "#4a8bff",
   };
 
   return (
@@ -87,7 +87,7 @@ export function MacroDonut({ totals }: { totals: Nutrients }) {
 
       <ul className="mt-4 grid grid-cols-3 gap-2">
         {slices.map((slice) => (
-          <li key={slice.key} className="rounded-2xl bg-track/70 px-2.5 py-2.5 text-center ring-1 ring-line/60">
+          <li key={slice.key} className="rounded-2xl bg-background px-2.5 py-2.5 text-center">
             <span
               className="mx-auto mb-1.5 block size-2 rounded-full"
               style={{ background: fill[slice.key] }}

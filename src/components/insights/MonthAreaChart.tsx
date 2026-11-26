@@ -47,20 +47,20 @@ export function MonthAreaChart({ data, goal }: { data: MonthPoint[]; goal: numbe
           <BarChart data={data} margin={{ top: 20, right: 32, bottom: 0, left: -8 }} accessibilityLayer barCategoryGap="18%">
             <defs>
               <linearGradient id={`${uid}-today`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor={colors.accent ?? "#4ade80"} />
-                <stop offset="100%" stopColor={colors.accentInk ?? "#15803d"} />
+                <stop offset="0%" stopColor={colors.accent ?? "#1faf6a"} />
+                <stop offset="100%" stopColor={colors.accentInk ?? "#137a48"} />
               </linearGradient>
               <linearGradient id={`${uid}-bar`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor={colors.accent ?? "#4ade80"} stopOpacity={0.85} />
-                <stop offset="100%" stopColor={colors.accent ?? "#4ade80"} stopOpacity={0.3} />
+                <stop offset="0%" stopColor={colors.accent ?? "#1faf6a"} stopOpacity={1} />
+                <stop offset="100%" stopColor={colors.accent ?? "#1faf6a"} stopOpacity={0.85} />
               </linearGradient>
               <linearGradient id={`${uid}-over`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor={colors.carbs ?? "#fbbf24"} />
-                <stop offset="100%" stopColor={colors.fat ?? "#fb7185"} />
+                <stop offset="0%" stopColor={colors.over ?? "#f08a24"} />
+                <stop offset="100%" stopColor={colors.over ?? "#f08a24"} />
               </linearGradient>
               <linearGradient id={`${uid}-empty`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor={colors.track ?? "#eceee9"} />
-                <stop offset="100%" stopColor={colors.track ?? "#eceee9"} stopOpacity={0.5} />
+                <stop offset="0%" stopColor={colors.track ?? "#ebefea"} />
+                <stop offset="100%" stopColor={colors.track ?? "#ebefea"} stopOpacity={0.5} />
               </linearGradient>
             </defs>
 
@@ -96,13 +96,13 @@ export function MonthAreaChart({ data, goal }: { data: MonthPoint[]; goal: numbe
                 x={today.label}
                 y={today.calories}
                 r={2.5}
-                fill={colors.accentInk ?? "#15803d"}
+                fill={colors.accentInk ?? "#137a48"}
                 stroke="none"
                 ifOverflow="extendDomain"
                 label={{
                   value: compactNumber(today.calories),
                   position: "top",
-                  fill: colors.accentInk ?? "#15803d",
+                  fill: colors.accentInk ?? "#137a48",
                   fontSize: 10,
                   fontWeight: 700,
                   offset: 6,
@@ -127,7 +127,7 @@ export function MonthAreaChart({ data, goal }: { data: MonthPoint[]; goal: numbe
                           ? `url(#${uid}-today)`
                           : `url(#${uid}-bar)`
                   }
-                  stroke={point.isToday ? (colors.accentInk ?? "#15803d") : "none"}
+                  stroke={point.isToday ? (colors.accentInk ?? "#137a48") : "none"}
                   strokeWidth={point.isToday ? 1 : 0}
                 />
               ))}

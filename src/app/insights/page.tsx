@@ -7,7 +7,7 @@ import { DaySheet } from "@/components/insights/DaySheet";
 import { MealEditor, type MealEditorTarget } from "@/components/MealEditor";
 import { Toast } from "@/components/Toast";
 import { WeightSummary } from "@/components/weight/WeightSummary";
-import { StatCards } from "@/components/insights/StatCards";
+import { PeriodSummary, StatCards } from "@/components/insights/StatCards";
 import { ChevronLeftIcon, ChevronRightIcon } from "@/components/icons";
 import { Card, EmptyState, SectionTitle, SegmentedControl, Skeleton } from "@/components/ui";
 import { localDateKey, sumNutrients } from "@/lib/nutrition";
@@ -102,10 +102,10 @@ export default function InsightsPage() {
 
   return (
     <>
-      <main className="mx-auto w-full max-w-md px-4 pb-nav pt-[max(env(safe-area-inset-top),1.25rem)]">
-        <header className="mb-5">
-          <h1 className="page-title">Insights</h1>
-          <p className="mt-1 text-sm text-muted">How your calories and macros are tracking.</p>
+      <main className="mx-auto w-full max-w-md px-4 pb-nav pt-[max(env(safe-area-inset-top),1.5rem)]">
+        <header className="mb-4 px-1">
+          <h1 className="page-title">Progress</h1>
+          <p className="mt-1 text-sm text-muted">How your days add up. Every logged day counts.</p>
         </header>
 
         <SegmentedControl options={PERIODS} value={period} onChange={changePeriod} label="Period" />
@@ -116,7 +116,7 @@ export default function InsightsPage() {
             type="button"
             onClick={() => move(-1)}
             disabled={!range}
-            className="flex size-11 shrink-0 items-center justify-center rounded-full bg-surface text-muted shadow-card ring-1 ring-line transition hover:text-foreground disabled:opacity-40"
+            className="press flex size-11 shrink-0 items-center justify-center rounded-full bg-surface text-foreground shadow-card disabled:opacity-40"
             aria-label={`Previous ${PERIOD_NAME[period]}`}
           >
             <ChevronLeftIcon />
@@ -125,7 +125,7 @@ export default function InsightsPage() {
           <div className="min-w-0 flex-1 text-center">
             {range ? (
               <>
-                <p className="truncate text-sm font-semibold">{formatRangeLabel(range, period)}</p>
+                <p className="truncate font-display text-base font-bold">{formatRangeLabel(range, period)}</p>
                 {period !== "day" && (
                   <p className="text-xs text-muted">
                     {days.filter((day) => day.logged).length} of {range.days} days logged
@@ -141,7 +141,7 @@ export default function InsightsPage() {
             type="button"
             onClick={() => move(1)}
             disabled={!canGoNext}
-            className="flex size-11 shrink-0 items-center justify-center rounded-full bg-surface text-muted shadow-card ring-1 ring-line transition hover:text-foreground disabled:opacity-40"
+            className="press flex size-11 shrink-0 items-center justify-center rounded-full bg-surface text-foreground shadow-card disabled:opacity-40"
             aria-label={`Next ${PERIOD_NAME[period]}`}
           >
             <ChevronRightIcon />
@@ -155,33 +155,40 @@ export default function InsightsPage() {
               setOffset(0);
               setSelectedDay(null);
             }}
-            className="mx-auto mt-3 block rounded-full bg-track px-4 py-2 text-xs font-semibold transition hover:brightness-95"
+            className="press mx-auto mt-3 block min-h-10 rounded-full bg-accent-soft px-4 text-sm font-bold text-accent-ink"
           >
             Back to today
           </button>
         )}
 
-        {/* Stats */}
-        <div className="mt-6">
+        {/* Summary + stats */}
+        <div className="mt-5 space-y-2.5">
           {loading || !loaded ? (
-            <div className="grid grid-cols-2 gap-3">
-              {[0, 1, 2, 3].map((i) => (
-                <Skeleton key={i} className="h-28 rounded-3xl" />
-              ))}
-              <Skeleton className="col-span-2 h-28 rounded-3xl" />
-            </div>
+            <>
+              <Skeleton className="h-40 rounded-3xl" />
+              <div className="grid grid-cols-2 gap-2.5">
+                {[0, 1, 2, 3].map((i) => (
+                  <Skeleton key={i} className="h-24 rounded-[1.25rem]" />
+                ))}
+              </div>
+            </>
           ) : (
-            <StatCards
-              stats={stats}
-              goal={goals.calories}
-              days={range?.days ?? 0}
-              previousLabel={PREVIOUS_NAME[period]}
-            />
+            <>
+              <PeriodSummary days={days} goal={goals.calories} period={period} todayKey={todayKey} />
+              {period !== "day" && (
+                <StatCards
+                  stats={stats}
+                  days={range?.days ?? 0}
+                  loggedDays={days.filter((day) => day.logged).length}
+                  previousLabel={PREVIOUS_NAME[period]}
+                />
+              )}
+            </>
           )}
         </div>
 
         {/* Period specific visuals */}
-        <div className="mt-6 space-y-5">
+        <div className="mt-4 space-y-4">
           {period === "day" && (
             <Card>
               <SectionTitle
@@ -196,7 +203,7 @@ export default function InsightsPage() {
               ) : days[0] && days[0].meals.length > 0 ? (
                 <ul className="space-y-2">
                   {days[0].meals.map((meal) => (
-                    <li key={meal.id} className="rounded-2xl bg-track/60 p-4">
+                    <li key={meal.id} className="rounded-2xl bg-background p-4">
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
                           <p className="truncate font-medium">{meal.name}</p>
@@ -221,7 +228,7 @@ export default function InsightsPage() {
 
           {period === "week" && (
             <Card>
-              <SectionTitle title="Calories per day" hint="Bars are daily totals. The dashed line is your goal." />
+              <SectionTitle title="Calories" hint="Green within your goal, amber over it. Tap a day for its meals." />
               {loading ? (
                 <Skeleton className="h-60 rounded-2xl" />
               ) : (
@@ -246,7 +253,7 @@ export default function InsightsPage() {
           {period === "month" && (
             <>
               <Card>
-                <SectionTitle title="Calendar" hint="Each square is a day, coloured by how much of your goal it hit." />
+                <SectionTitle title="Calendar" hint="Greener is closer to your goal; amber went over." />
                 {loading || !range ? (
                   <Skeleton className="h-64 rounded-2xl" />
                 ) : (
@@ -283,7 +290,7 @@ export default function InsightsPage() {
 
           <Card>
             <SectionTitle
-              title="Macro split"
+              title="Where calories came from"
               hint={`Protein, carbs and fat across the ${PERIOD_NAME[period]}.`}
             />
             {loading ? (

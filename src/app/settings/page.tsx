@@ -109,8 +109,8 @@ export default function SettingsPage() {
     <>
       <main className="mx-auto w-full max-w-md px-4 pb-nav pt-[max(env(safe-area-inset-top),1.5rem)]">
         <header className="mb-6">
-          <h1 className="page-title">Settings</h1>
-          <p className="mt-1 text-sm text-muted">Goals, appearance and your data.</p>
+          <h1 className="page-title">Profile</h1>
+          <p className="mt-1 text-sm text-muted">Your goals, how the app looks, and your data.</p>
         </header>
 
         {/* Goals. `key` remounts the form when goals change (e.g. after import). */}
@@ -124,7 +124,7 @@ export default function SettingsPage() {
             {profileAvailable && (
               <Link
                 href="/onboarding"
-                className="mt-3 flex min-h-11 items-center justify-between rounded-2xl bg-accent-soft px-4 text-sm font-semibold text-accent-ink transition hover:brightness-95"
+                className="mt-3 flex min-h-12 items-center justify-between rounded-full bg-accent-soft px-5 text-sm font-bold text-accent-ink transition hover:brightness-95"
               >
                 {profile?.completedAt && profile.heightCm ? "Recalculate from my body and goal" : "Calculate from my body and goal"}
                 <span aria-hidden="true">→</span>
@@ -144,7 +144,7 @@ export default function SettingsPage() {
                         step="any"
                         required
                         defaultValue={goals[key]}
-                        className="h-11 w-28 rounded-xl border border-line bg-background px-3 text-right tabular-nums outline-none transition focus:border-accent-ink"
+                        className="h-12 w-28 rounded-2xl border border-transparent bg-background px-4 text-right tabular-nums outline-none transition focus:border-accent-ink"
                       />
                       <span className="w-8 text-sm text-muted">{unit}</span>
                     </span>
@@ -154,13 +154,13 @@ export default function SettingsPage() {
                   <button
                     type="button"
                     onClick={() => setConfirm("reset")}
-                    className="min-h-11 rounded-2xl px-4 text-sm font-medium text-muted transition hover:bg-track disabled:opacity-60"
+                    className="press min-h-12 rounded-full px-5 text-sm font-bold text-muted hover:bg-track disabled:opacity-60"
                   >
                     Reset
                   </button>
                   <button
                     type="submit"
-                    className="min-h-11 flex-1 rounded-2xl bg-foreground font-semibold text-background transition active:scale-[0.98] disabled:opacity-60"
+                    className="press min-h-12 flex-1 rounded-full bg-primary font-bold text-on-primary disabled:opacity-60"
                   >
                     Save goals
                   </button>
@@ -180,7 +180,7 @@ export default function SettingsPage() {
         <section aria-labelledby="appearance-heading" className="mt-7">
           <SectionTitle title="Appearance" />
           <Card>
-            <h2 id="appearance-heading" className="text-sm font-medium">
+            <h2 id="appearance-heading" className="section-title">
               Theme
             </h2>
             <p className="mt-0.5 text-sm text-muted">Light, dark, or follow your phone&apos;s setting.</p>
@@ -194,7 +194,7 @@ export default function SettingsPage() {
                     type="button"
                     onClick={() => setTheme(option.value)}
                     aria-pressed={active}
-                    className={`flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-2xl border text-sm font-semibold transition ${
+                    className={`flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-3xl border-2 text-sm font-bold transition ${
                       active
                         ? "border-accent-ink bg-accent-soft text-accent-ink"
                         : "border-line bg-background text-muted hover:text-foreground"
@@ -217,7 +217,7 @@ export default function SettingsPage() {
               <h2 id="units-heading" className="sr-only">
                 Weight units
               </h2>
-              <div role="radiogroup" aria-label="Weight units" className="flex gap-1 rounded-2xl bg-track p-1">
+              <div role="radiogroup" aria-label="Weight units" className="flex gap-1 rounded-full bg-track p-1">
                 {(["metric", "imperial"] as const).map((u) => {
                   const active = (profile?.units ?? "metric") === u;
                   return (
@@ -227,8 +227,8 @@ export default function SettingsPage() {
                       role="radio"
                       aria-checked={active}
                       onClick={() => void run(async () => (await setUnits(u), u === "metric" ? "Using kg and cm" : "Using lb and ft"))}
-                      className={`min-h-11 flex-1 rounded-xl text-sm font-semibold transition ${
-                        active ? "bg-gradient-to-b from-surface to-surface-2 shadow-sm" : "text-muted hover:text-foreground"
+                      className={`min-h-10 flex-1 rounded-full text-sm font-bold transition ${
+                        active ? "bg-surface shadow-[0_1px_3px_rgb(20_32_25/0.12)]" : "text-muted hover:text-foreground"
                       }`}
                     >
                       {u === "metric" ? "kg · cm" : "lb · ft"}
@@ -243,7 +243,7 @@ export default function SettingsPage() {
         <section aria-labelledby="data-heading" className="mt-7">
           <SectionTitle title="Data" />
           <Card>
-            <h2 id="data-heading" className="text-sm font-medium">
+            <h2 id="data-heading" className="section-title">
               Your food log
             </h2>
             <p className="mt-0.5 text-sm text-muted">
@@ -252,7 +252,7 @@ export default function SettingsPage() {
             </p>
 
             {legacyMeals > 0 && (
-              <div className="mt-4 rounded-2xl bg-accent/10 p-4">
+              <div className="mt-4 rounded-3xl bg-accent-soft p-4">
                 <p className="text-sm">
                   This browser still has {legacyMeals} meal{legacyMeals === 1 ? "" : "s"} from before you signed in.
                 </p>
@@ -260,7 +260,7 @@ export default function SettingsPage() {
                   type="button"
                   disabled={busy}
                   onClick={() => void run(async () => importedMessage(await importLegacyData()))}
-                  className="mt-3 min-h-11 w-full rounded-2xl bg-foreground text-sm font-semibold text-background transition active:scale-[0.98] disabled:opacity-60"
+                  className="mt-3 min-h-11 w-full rounded-full bg-primary text-sm font-semibold text-on-primary transition active:scale-[0.98] disabled:opacity-60"
                 >
                   Move them to my account
                 </button>
@@ -272,7 +272,7 @@ export default function SettingsPage() {
                 type="button"
                 disabled={busy}
                 onClick={download}
-                className="flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-track text-sm font-medium transition hover:brightness-95 disabled:opacity-60"
+                className="press flex min-h-12 items-center justify-center gap-2 rounded-full bg-background text-sm font-bold hover:bg-track disabled:opacity-60"
               >
                 <DownloadIcon width={18} height={18} /> Export JSON
               </button>
@@ -280,7 +280,7 @@ export default function SettingsPage() {
                 type="button"
                 disabled={busy}
                 onClick={() => fileInput.current?.click()}
-                className="flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-track text-sm font-medium transition hover:brightness-95 disabled:opacity-60"
+                className="press flex min-h-12 items-center justify-center gap-2 rounded-full bg-background text-sm font-bold hover:bg-track disabled:opacity-60"
               >
                 <UploadIcon width={18} height={18} /> Import JSON
               </button>
@@ -297,7 +297,7 @@ export default function SettingsPage() {
               type="button"
               disabled={busy}
               onClick={() => setConfirm("clear")}
-              className="mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl text-sm font-medium text-fat-ink transition hover:bg-fat/10 disabled:opacity-60"
+              className="mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-full text-sm font-bold text-danger-ink transition hover:bg-danger-soft disabled:opacity-60"
             >
               <TrashIcon width={18} height={18} /> Clear all data
             </button>
@@ -308,14 +308,14 @@ export default function SettingsPage() {
         <section aria-labelledby="account-heading" className="mt-7">
           <SectionTitle title="Account" />
           <Card>
-            <h2 id="account-heading" className="text-sm font-medium">
+            <h2 id="account-heading" className="section-title">
               Signed in
             </h2>
             <p className="mt-0.5 truncate text-sm text-muted">{email ?? "—"}</p>
             <button
               type="button"
               onClick={() => setConfirm("signout")}
-              className="mt-4 min-h-11 w-full rounded-2xl bg-track text-sm font-semibold transition hover:brightness-95"
+              className="press mt-4 min-h-12 w-full rounded-full bg-background text-sm font-bold hover:bg-track"
             >
               Sign out
             </button>
