@@ -6,21 +6,21 @@ import type { LabelNutrients, ProductRating } from "@/lib/types";
 import { ChevronDownIcon, CloseIcon } from "./icons";
 
 const LEVEL_TEXT: Record<NutrientLevel, string> = {
-  good: "text-accent",
-  medium: "text-carbs",
-  bad: "text-fat",
+  good: "text-accent-ink",
+  medium: "text-carbs-ink",
+  bad: "text-danger-ink",
 };
 
 const LEVEL_DOT: Record<NutrientLevel, string> = {
   good: "bg-accent",
   medium: "bg-carbs",
-  bad: "bg-fat",
+  bad: "bg-danger",
 };
 
 const LEVEL_SCORE: Record<NutrientLevel, string> = {
-  good: "bg-accent text-black",
-  medium: "bg-carbs text-black",
-  bad: "bg-fat text-black",
+  good: "bg-accent text-[#0b2a1f]",
+  medium: "bg-carbs text-[#3a2400]",
+  bad: "bg-danger text-white",
 };
 
 /** Rows of the key-numbers table, in label order. Rows the label didn't print are hidden. */
@@ -53,7 +53,7 @@ export function ProductCard({ product, onClose }: { product: ProductRating; onCl
 
   return (
     <section
-      className="overflow-hidden rounded-3xl bg-white/12 text-white ring-1 ring-white/20 shadow-2xl backdrop-blur-2xl"
+      className="overflow-hidden rounded-3xl bg-surface text-foreground shadow-hero"
       aria-label={`Rating for ${product.name}`}
     >
       <div className="flex items-start gap-3 p-4">
@@ -64,16 +64,16 @@ export function ProductCard({ product, onClose }: { product: ProductRating; onCl
           aria-expanded={open}
         >
           <span
-            className={`flex size-16 shrink-0 flex-col items-center justify-center rounded-2xl shadow-lg ${LEVEL_SCORE[level]}`}
+            className={`flex size-16 shrink-0 flex-col items-center justify-center rounded-2xl ${LEVEL_SCORE[level]}`}
           >
-            <span className="text-3xl font-bold leading-none tabular-nums">{product.score}</span>
+            <span className="font-display text-3xl font-bold leading-none tabular-nums">{product.score}</span>
             <span className="text-[10px] font-semibold opacity-70">/ 10</span>
           </span>
           <span className="min-w-0 flex-1">
-            <span className="line-clamp-2 text-base font-semibold leading-snug">{product.name}</span>
-            {product.brand && <span className="mt-0.5 block truncate text-xs text-white/60">{product.brand}</span>}
+            <span className="line-clamp-2 font-display text-[17px] font-bold leading-snug">{product.name}</span>
+            {product.brand && <span className="mt-0.5 block truncate text-xs text-muted">{product.brand}</span>}
             {product.verdict && (
-              <span className={`mt-1.5 text-sm leading-snug text-white/85 ${open ? "block" : "line-clamp-1"}`}>
+              <span className={`mt-1.5 text-sm leading-snug text-foreground/80 ${open ? "block" : "line-clamp-1"}`}>
                 {product.verdict}
               </span>
             )}
@@ -81,13 +81,13 @@ export function ProductCard({ product, onClose }: { product: ProductRating; onCl
           <ChevronDownIcon
             width={18}
             height={18}
-            className={`mt-1 shrink-0 text-white/60 transition-transform duration-300 ${open ? "rotate-180" : ""}`}
+            className={`mt-1 shrink-0 text-muted transition-transform duration-300 ${open ? "rotate-180" : ""}`}
           />
         </button>
         <button
           type="button"
           onClick={onClose}
-          className="-mr-1 -mt-1 flex size-11 shrink-0 items-center justify-center rounded-full text-white/70 transition hover:bg-white/15 hover:text-white"
+          className="-mr-1 -mt-1 flex size-11 shrink-0 items-center justify-center rounded-full text-muted transition hover:bg-track hover:text-foreground"
           aria-label="Close product card"
         >
           <CloseIcon width={18} height={18} />
@@ -95,13 +95,13 @@ export function ProductCard({ product, onClose }: { product: ProductRating; onCl
       </div>
 
       {open && (
-        <div className="space-y-4 border-t border-white/15 px-4 pb-4 pt-4 text-sm">
-          {serving && <p className="text-xs text-white/60">Serving: {serving}</p>}
+        <div className="space-y-4 border-t border-line px-4 pb-4 pt-4 text-sm">
+          {serving && <p className="text-xs text-muted">Serving: {serving}</p>}
 
           {rows.length > 0 && (
             <table className="w-full tabular-nums">
               <thead>
-                <tr className="text-[11px] uppercase tracking-wide text-white/50">
+                <tr className="text-[11px] text-muted">
                   <th className="pb-1 text-left font-medium">Per</th>
                   <th className="pb-1 text-right font-medium">100 {unit}</th>
                   <th className="pb-1 pl-3 text-right font-medium">Serving</th>
@@ -111,8 +111,8 @@ export function ProductCard({ product, onClose }: { product: ProductRating; onCl
                 {rows.map(({ key, label, unit: u, indent }) => {
                   const nutrient = nutrientLevel(key, per100, unit);
                   return (
-                    <tr key={key} className="border-t border-white/10">
-                      <td className={`py-1.5 ${indent ? "pl-3 text-white/70" : ""}`}>
+                    <tr key={key} className="border-t border-line">
+                      <td className={`py-1.5 ${indent ? "pl-3 text-foreground/80" : ""}`}>
                         <span className="inline-flex items-center gap-1.5">
                           {nutrient && (
                             <span className={`size-1.5 rounded-full ${LEVEL_DOT[nutrient]}`} aria-hidden="true" />
@@ -123,7 +123,7 @@ export function ProductCard({ product, onClose }: { product: ProductRating; onCl
                       <td className={`py-1.5 text-right ${nutrient ? `font-semibold ${LEVEL_TEXT[nutrient]}` : ""}`}>
                         {formatValue(per100[key], u)}
                       </td>
-                      <td className="py-1.5 pl-3 text-right text-white/85">{formatValue(perServing[key], u)}</td>
+                      <td className="py-1.5 pl-3 text-right text-foreground/80">{formatValue(perServing[key], u)}</td>
                     </tr>
                   );
                 })}
@@ -133,17 +133,17 @@ export function ProductCard({ product, onClose }: { product: ProductRating; onCl
 
           {(product.pros.length > 0 || product.cons.length > 0) && (
             <div className="grid grid-cols-2 gap-3">
-              <PointList title="Good" items={product.pros} mark="✓" color="text-accent" />
-              <PointList title="Not so good" items={product.cons} mark="✕" color="text-fat" />
+              <PointList title="Good" items={product.pros} mark="✓" color="text-accent-ink" />
+              <PointList title="Not so good" items={product.cons} mark="✕" color="text-danger-ink" />
             </div>
           )}
 
           {product.ingredientWarnings.length > 0 && (
             <div>
-              <p className="mb-1.5 text-[11px] font-medium uppercase tracking-wide text-white/50">Ingredient warnings</p>
+              <p className="mb-1.5 text-[11px] font-medium text-muted">Ingredient warnings</p>
               <ul className="flex flex-wrap gap-1.5">
                 {product.ingredientWarnings.map((warning) => (
-                  <li key={warning} className="rounded-full bg-carbs/20 px-2.5 py-1 text-xs text-carbs">
+                  <li key={warning} className="rounded-full bg-carbs-soft px-2.5 py-1 text-xs font-semibold text-carbs-ink">
                     {warning}
                   </li>
                 ))}
@@ -160,7 +160,7 @@ function PointList({ title, items, mark, color }: { title: string; items: string
   if (items.length === 0) return <div />;
   return (
     <div>
-      <p className="mb-1 text-[11px] font-medium uppercase tracking-wide text-white/50">{title}</p>
+      <p className="mb-1 text-[11px] font-medium text-muted">{title}</p>
       <ul className="space-y-1">
         {items.map((item) => (
           <li key={item} className="flex gap-1.5 leading-snug">

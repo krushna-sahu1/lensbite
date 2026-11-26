@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { dedupeRecent } from "./library";
-import { cardKey, isLiveMode, parseComparison, parseMenuPicks, parseRecipeIdeas, resolveCompared } from "./live-cards";
+import {
+  cardKey,
+  isLiveMode,
+  parseComparison,
+  parseFoodEstimate,
+  parseMenuPicks,
+  parseRecipeIdeas,
+  resolveCompared,
+  scaleEstimate,
+} from "./live-cards";
 import type { Meal, ProductRating } from "./types";
 
 function product(name: string, ratedAt: number, extra: Partial<ProductRating> = {}): ProductRating {
@@ -131,5 +140,51 @@ describe("recent foods", () => {
   it("limits the list", () => {
     const many = Array.from({ length: 50 }, (_, i) => meal(`Food ${i}`, `2026-11-${String((i % 28) + 1).padStart(2, "0")}T00:00:00Z`));
     expect(dedupeRecent(many, 10)).toHaveLength(10);
+  });
+});
+
+describe("food estimate", () => {
+  it("parses the estimate and keeps the range around the best guess", () => {
+    const food = parseFoodEstimate(
+      {
+        name: " Paneer butter masala ",
+        calories: 640.4,
+        calories_low: 700,
+        calories_high: 600,
+        protein_g: 24.26,
+        carbs_g: 72,
+        fat_g: 28,
+        confidence: "high",
+        meal_type: "dinner",
+      },
+      5,
+    );
+    expect(food).toMatchObject({
+      createdAt: 5,
+      name: "Paneer butter masala",
+      calories: 640,
+      caloriesLow: 640,
+      caloriesHigh: 640,
+      protein_g: 24.3,
+      fiber_g: 0,
+      confidence: "high",
+      mealType: "dinner",
+    });
+    expect(cardKey({ kind: "food", food: food! })).toBe("f5");
+  });
+
+  it("fills a missing range and defaults the confidence", () => {
+    const food = parseFoodEstimate({ name: "Toast", calories: 200, meal_type: "brunch", confidence: "sure" });
+    expect(food).toMatchObject({ caloriesLow: 170, caloriesHigh: 230, confidence: "medium", mealType: undefined });
+  });
+
+  it("rejects an estimate without a name or calories", () => {
+    expect(parseFoodEstimate({ calories: 300 })).toBeNull();
+    expect(parseFoodEstimate({ name: "Water", calories: 0 })).toBeNull();
+  });
+
+  it("scales by portion", () => {
+    const food = parseFoodEstimate({ name: "Rice", calories: 300, protein_g: 6, carbs_g: 66, fat_g: 1 })!;
+    expect(scaleEstimate(food, 1.5)).toMatchObject({ calories: 450, caloriesLow: 383, caloriesHigh: 518, carbs_g: 99 });
   });
 });

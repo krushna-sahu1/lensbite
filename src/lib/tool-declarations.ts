@@ -65,6 +65,33 @@ export const TOOL_DECLARATIONS: FunctionDeclaration[] = [
     },
   },
   {
+    name: "show_food_estimate",
+    behavior,
+    description:
+      "Show your estimate for the food in view as a card the user can log with one tap (it is NOT saved by this call). Call it whenever you give calories for a plate or meal, before speaking the numbers.",
+    parameters: {
+      type: Type.OBJECT,
+      properties: {
+        name: { type: Type.STRING, description: "Short food name, e.g. 'Paneer butter masala with rice'." },
+        portion: { type: Type.STRING, description: "Portion and key assumptions, e.g. '1 bowl, about 350 g; cooked in butter'." },
+        meal_type: { type: Type.STRING, enum: [...MEAL_TYPES], description: "Which meal this is, from the time of day or what the user said." },
+        calories: { type: Type.NUMBER, description: "Best estimate in kcal (the middle of your range)." },
+        calories_low: { type: Type.NUMBER, description: "Low end of your range." },
+        calories_high: { type: Type.NUMBER, description: "High end of your range." },
+        protein_g: { type: Type.NUMBER },
+        carbs_g: { type: Type.NUMBER },
+        fat_g: { type: Type.NUMBER },
+        fiber_g: { type: Type.NUMBER },
+        confidence: {
+          type: Type.STRING,
+          enum: ["high", "medium", "low"],
+          description: "How sure you are: high when the food and portion are clear, low when you're guessing.",
+        },
+      },
+      required: ["name", "calories", "protein_g", "carbs_g", "fat_g", "confidence"],
+    },
+  },
+  {
     name: "get_today_summary",
     behavior,
     description:

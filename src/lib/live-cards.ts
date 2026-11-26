@@ -1,7 +1,8 @@
 /**
  * Live modes and the on-screen cards they produce:
  *
- *  - food:    point at a plate, talk about it (the original mode)
+ *  - food:    point at a plate, talk about it; the estimate shows as a card
+ *             the user can log with one tap (FoodEstimate card)
  *  - label:   read a pack's nutrition table and rate it (ProductRating card)
  *  - menu:    read a restaurant menu and pick dishes that fit what's left today
  *  - fridge:  look at what's in the fridge/pantry and suggest meals
@@ -11,7 +12,7 @@
  * Pure; see live-cards.test.ts.
  */
 import { round1, toNonNegativeNumber } from "./nutrition";
-import type { ProductRating } from "./types";
+import { MEAL_TYPES, type MealType, type ProductRating } from "./types";
 
 export const LIVE_MODES = ["food", "label", "menu", "fridge", "compare"] as const;
 export type LiveMode = (typeof LIVE_MODES)[number];
@@ -69,7 +70,29 @@ export interface ProductComparison {
   verdict: string;
 }
 
+export type Confidence = "high" | "medium" | "low";
+
+/** The agent's estimate for the food in view, ready to log with one tap. */
+export interface FoodEstimate {
+  createdAt: number;
+  name: string;
+  /** Portion and assumptions, e.g. "1 bowl, cooked with butter". */
+  portion?: string;
+  mealType?: MealType;
+  calories: number;
+  caloriesLow: number;
+  caloriesHigh: number;
+  protein_g: number;
+  carbs_g: number;
+  fat_g: number;
+  fiber_g: number;
+  confidence: Confidence;
+  /** Set once the user logs it from the card: what was saved. */
+  logged?: { mealType: MealType; calories: number };
+}
+
 export type LiveCard =
+  | { kind: "food"; food: FoodEstimate }
   | { kind: "product"; product: ProductRating }
   | { kind: "menu"; menu: MenuPicks }
   | { kind: "recipes"; recipes: RecipeIdeas }
@@ -78,6 +101,8 @@ export type LiveCard =
 /** A React key for whichever card is showing. */
 export function cardKey(card: LiveCard): string {
   switch (card.kind) {
+    case "food":
+      return `f${card.food.createdAt}`;
     case "product":
       return `p${card.product.ratedAt}`;
     case "menu":
@@ -102,6 +127,49 @@ const optionalNumber = (v: unknown) => {
   const n = toNonNegativeNumber(v);
   return n > 0 ? round1(n) : undefined;
 };
+
+export function parseFoodEstimate(args: Record<string, unknown>, now = Date.now()): FoodEstimate | null {
+  const name = str(args.name, 120);
+  const calories = Math.round(toNonNegativeNumber(args.calories));
+  if (!name || calories <= 0) return null;
+  // A sane range around the best estimate, whatever the model sent.
+  let low = Math.round(toNonNegativeNumber(args.calories_low)) || Math.round(calories * 0.85);
+  let high = Math.round(toNonNegativeNumber(args.calories_high)) || Math.round(calories * 1.15);
+  if (low > calories) low = calories;
+  if (high < calories) high = calories;
+  const confidence = args.confidence === "high" || args.confidence === "low" ? args.confidence : "medium";
+  const mealType = (MEAL_TYPES as readonly string[]).includes(String(args.meal_type))
+    ? (args.meal_type as MealType)
+    : undefined;
+  return {
+    createdAt: now,
+    name,
+    portion: str(args.portion, 200) || undefined,
+    mealType,
+    calories,
+    caloriesLow: low,
+    caloriesHigh: high,
+    protein_g: round1(toNonNegativeNumber(args.protein_g)),
+    carbs_g: round1(toNonNegativeNumber(args.carbs_g)),
+    fat_g: round1(toNonNegativeNumber(args.fat_g)),
+    fiber_g: round1(toNonNegativeNumber(args.fiber_g)),
+    confidence,
+  };
+}
+
+/** The estimate scaled to a portion (½×, 1×, 1½×, 2×), rounded like the label shows it. */
+export function scaleEstimate(food: FoodEstimate, factor: number): FoodEstimate {
+  return {
+    ...food,
+    calories: Math.round(food.calories * factor),
+    caloriesLow: Math.round(food.caloriesLow * factor),
+    caloriesHigh: Math.round(food.caloriesHigh * factor),
+    protein_g: round1(food.protein_g * factor),
+    carbs_g: round1(food.carbs_g * factor),
+    fat_g: round1(food.fat_g * factor),
+    fiber_g: round1(food.fiber_g * factor),
+  };
+}
 
 export function parseMenuPicks(args: Record<string, unknown>, now = Date.now()): MenuPicks {
   return {

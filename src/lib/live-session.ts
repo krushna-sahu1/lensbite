@@ -33,10 +33,10 @@ import {
 import { LABEL_REQUEST_PATTERN } from "./label";
 import { FrameGrabber, getMicAndCamera } from "./media";
 import { buildContextMessage, SYSTEM_INSTRUCTION } from "./prompt";
-import { getSnapshot, refresh } from "./storage";
+import { addMeal, getSnapshot, refresh } from "./storage";
 import { runTool, TOOL_DECLARATIONS } from "./tools";
-import { LIVE_MODE_INFO, type LiveCard, type LiveMode } from "./live-cards";
-import type { ProductRating } from "./types";
+import { LIVE_MODE_INFO, scaleEstimate, type LiveCard, type LiveMode } from "./live-cards";
+import type { MealType, ProductRating } from "./types";
 
 export type LiveStatus =
   | "idle" // nothing running, overlay hidden
@@ -232,6 +232,50 @@ export class LiveSessionController {
   /** Close the card on screen. */
   dismissCard() {
     this.set({ card: null });
+  }
+
+  /**
+   * "Log to Dinner" on the food estimate card: saves the estimate at the chosen
+   * portion, marks the card as logged, and tells the agent (silently) so it
+   * doesn't log the same food again when the user says "log it".
+   */
+  async logFoodCard(factor: number, mealType: MealType): Promise<void> {
+    const card = this.state.card;
+    if (card?.kind !== "food" || card.food.logged) return;
+    const food = scaleEstimate(card.food, factor);
+    const portion = factor === 1 ? "" : ` × ${factor}`;
+    const { meal } = await addMeal({
+      name: food.name,
+      mealType,
+      calories: food.calories,
+      protein_g: food.protein_g,
+      carbs_g: food.carbs_g,
+      fat_g: food.fat_g,
+      fiber_g: food.fiber_g,
+      notes: `${food.portion ?? "Live estimate"}${portion}; estimate ${food.caloriesLow}–${food.caloriesHigh} kcal`.slice(0, 2000),
+    });
+    const current = this.state.card;
+    if (current?.kind === "food" && current.food.createdAt === card.food.createdAt) {
+      this.set({ card: { kind: "food", food: { ...current.food, logged: { mealType, calories: meal.calories } } } });
+    }
+    this.addEvent(`Logged ${meal.name} · ${meal.calories} kcal`);
+    if (this.state.status === "live") {
+      this.safeSend(() =>
+        this.session?.sendClientContent({
+          turns: [
+            {
+              role: "user",
+              parts: [
+                {
+                  text: `[The user just logged "${meal.name}" (${meal.calories} kcal, ${mealType}) from the card. It's saved: don't call log_meal for it.]`,
+                },
+              ],
+            },
+          ],
+          turnComplete: false,
+        }),
+      );
+    }
   }
 
   /** Hide the "ended"/"error" overlay. */

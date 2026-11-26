@@ -11,6 +11,7 @@ import {
   isLiveMode,
   LIVE_MODE_INFO,
   parseComparison,
+  parseFoodEstimate,
   parseMenuPicks,
   parseRecipeIdeas,
   type LiveCard,
@@ -127,6 +128,20 @@ export async function runTool(call: FunctionCall, context: ToolContext = { rated
           }),
           event: `Logged ${meal.name} · ${meal.calories} kcal`,
           changed: true,
+        };
+      }
+
+      case "show_food_estimate": {
+        const food = parseFoodEstimate(args);
+        if (!food) return { response: respond({ error: "Give the food a name and a calorie estimate above zero." }) };
+        return {
+          response: respond({
+            output: {
+              shown: true,
+              note: "Nothing is saved yet. The user can tap Log on the card, or ask you to log it. If they tap it you'll get a note that it was logged; then don't call log_meal for it.",
+            },
+          }),
+          card: { kind: "food", food },
         };
       }
 
