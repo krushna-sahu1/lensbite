@@ -15,24 +15,26 @@ It reads the nutrition table and ingredients, scores the product 0–10 by voice
 - **No nutrition database:** the AI estimates everything itself, as ranges.
 - **Your data in Supabase:** meals and goals live in Postgres, behind Google sign-in. Row Level Security lets each user read and write only their own rows (`user_id = auth.uid()`).
 - **Your API key stays on the server:** signed-in users get a short-lived *ephemeral token* from `/api/token`; `GEMINI_API_KEY` never reaches the browser.
-- **See the patterns:** the Insights tab charts your calories by day, week and month, so you can tell whether the last month was better than the one before it.
+- **See the patterns:** the Progress tab charts your calories by day, week and month, so you can tell whether the last month was better than the one before it.
+- **Designed to keep you logging:** no red for going over, a streak that counts days *logged* (not days "perfect"), a suggested size for every empty meal, and one concrete coaching tip at a time.
 
 ## Features
 
 | Screen | What it does |
 | --- | --- |
-| **Login** | Tap **Continue with Google** and pick an account, and you're in. Every other page needs a session. |
-| **Home** | Greeting, a big animated calorie ring, protein / carbs / fat / fiber vs. goals, a 7-day sparkline, **Menu / Fridge / Compare** shortcuts into Live, a weight-trend card, and the day's meals grouped by type (tap to edit, swipe left to delete, then **Undo**). A **Personalize your goals** card appears until you've set up goals. |
-| **Add food** | The **Add** button: describe a meal in words or snap a photo for an AI estimate (each food as its own item, with a calorie range, a confidence level and ½×–2× portion buttons), scan a barcode, type it in, or log a **Recent**, **Saved** (starred) or **Yesterday** food in one tap. No voice session needed. |
+| **Sign in** | Tap **Continue with Google** and pick an account, and you're in. Every other page needs a session. |
+| **Today** | Greeting and logging streak, a 7-day strip (green within goal, amber over, dashed when nothing was logged; tap a day for its meals), **calories left** with a ring that fills towards the goal (amber "over" past it, never red), protein / carbs / fat / fiber left as small rings, a **coach card** with one concrete next step (with **Plan from my fridge** and **Scan a menu** shortcuts into Live), the four meals (an empty one shows a suggested size and a + that opens Log food for that meal; tap a food to edit, swipe left to delete, then **Undo**) and a weight-trend card. A **Make your goals yours** card appears until you've set up goals. |
+| **Log food** | The centre **+** in the tab bar (or a meal's +): **Talk to your camera** (Live), or describe a meal in words or snap a photo for an AI estimate (each food as its own item, with a calorie range, a confidence level and ½×–2× portion buttons), scan a barcode, type it in, or log a **Recent**, **Saved** (starred) or **Yesterday** food in one tap. No voice session needed. |
 | **Barcode** | Camera barcode scanner (the browser's BarcodeDetector, or a WebAssembly fallback on iOS/Firefox) or typed digits, looked up in Open Food Facts. Shows Nutri-Score, NOVA processing level and traffic-light nutrients; log by servings or grams. |
-| **Live** | Rear-camera preview, always-on mic, live transcript of both sides, End button. Streams 16 kHz PCM audio continuously and ~1 JPEG frame/sec. AI audio plays immediately and stops the moment you talk over it. **Mode chips**: Food, Label (rate a pack), Menu (what to order for what's left today), Fridge (meal ideas from what you've got) and Compare (packs side by side). Each mode shows its own card. |
+| **Live** | Rear-camera preview with scan corners, always-on mic, the latest line of the conversation as a caption (the full transcript is one tap away), and a stop button. Streams 16 kHz PCM audio continuously and ~1 JPEG frame/sec. AI audio plays immediately and stops the moment you talk over it. **Mode chips**: Food, Label (rate a pack), Menu (what to order for what's left today), Fridge (meal ideas from what you've got) and Compare (packs side by side). Each mode shows its own card. In Food mode the estimate is a card with a confidence label, ½×–2× portions and **Log to Dinner** (or just say "log it"). |
 | **Goals** (`/onboarding`) | Sex, birth year, height, weight, activity and goal (lose / maintain / gain and weekly rate) → calorie, protein, carbs, fat and fiber targets (Mifflin-St Jeor), kg or lb. |
-| **Insights** | **Day / Week / Month** views of your log: a bar chart of daily calories with a dashed goal line, a month calendar heatmap coloured by how much of your goal each day hit, an area chart, a protein/carbs/fat donut, stat cards (daily average, best day, days on target, streak, change vs. the previous period), and a bottom sheet with a day's meals when you tap a day. |
-| **Insights → Weight** | Daily weigh-ins as dots with a smoothed trend line, the current trend weight and the weekly rate of change. |
-| **Settings** | Daily calorie/macro goals (or recalculate them from your body), kg/lb units, light/dark/system theme, export/import logs as JSON, move meals left in this browser by the old localStorage version into your account, clear data, sign out |
+| **Progress** | **Day / Week / Month** views of your log: a summary ("4 of 5 days within your goal", with a dot per day for a week), a bar chart of daily calories with a dashed goal line, a month calendar heatmap (greener is closer to the goal, amber went over), an area chart, a protein/carbs/fat donut, stat cards (daily average, change vs. the previous period, days logged, biggest day), and a bottom sheet with a day's meals when you tap a day. |
+| **Progress → Weight** | Daily weigh-ins as dots with a smoothed trend line, the current trend weight and the weekly rate of change. |
+| **Profile** (`/settings`) | Daily calorie/macro goals (or recalculate them from your body), kg/lb units, light/dark/system theme, export/import logs as JSON, move meals left in this browser by the old localStorage version into your account, clear data, sign out |
 
 Agent tools (function calling, run in the browser against Supabase as the signed-in user):
 
+- `show_food_estimate(name, portion, meal_type, calories, calories_low, calories_high, protein_g, carbs_g, fat_g, fiber_g, confidence)`: shows the food card you can log with one tap (saves nothing itself; when you tap **Log**, the agent is told so it doesn't log it twice)
 - `log_meal(name, meal_type, calories, protein_g, carbs_g, fat_g, fiber_g, notes)`: only after you confirm
 - `get_today_summary()`
 - `delete_last_meal()`
@@ -43,22 +45,23 @@ Agent tools (function calling, run in the browser against Supabase as the signed
 - `show_recipe_ideas(ideas)`: fridge mode's card of meals from what's visible
 - `show_comparison(product_names, winner, verdict)`: compare mode's side-by-side card, built from products rated this session
 
-## Insights
+## Progress
 
-The **Insights** tab (bottom navigation) turns your food log into numbers you can act on.
+The **Progress** tab (`/insights`, in the tab bar) turns your food log into numbers you can act on.
 
 - **Day / Week / Month.** The segmented control switches the period. Week and Month can be walked backwards and forwards with the arrows; the next arrow is disabled once you'd be moving into the future, and **Back to today** jumps back.
 - **Week:** a bar chart of the calories eaten each day, with a dashed line at your goal. Tapping a bar (or one of the day buttons underneath it) opens that day's meals.
 - **Month:** a calendar heatmap where every square is a day, coloured by how much of your goal it hit, plus an area chart of the month's calories.
 - **Macro split:** a donut of protein, carbs and fat for the period, weighted by energy (4 kcal per gram of protein and carbs, 9 per gram of fat).
-- **Stat cards:** daily average, best day, days on target, the current streak, and how the period compares with the one before it.
+- **Summary:** how many logged days stayed within your goal, and the average on logged days. For a week, one dot per day (a check within the goal, an amber + over it, dashed when nothing was logged).
+- **Stat cards:** daily average, how the period compares with the one before it, days logged, and the biggest day.
 - **A day, on tap:** the bottom sheet lists everything logged that day.
 
 How the numbers are worked out (all in `src/lib/storage.ts`, all in the phone's own timezone):
 
 - Days are local calendar days, and every day in the period is included — days without meals are filled with zeros, so the charts always show the full period.
 - **On target** means the day has meals and stayed at or below the calorie goal.
-- The **streak** counts back from the end of the period. Days with no meals haven't happened yet, so they don't break it; a day that missed the goal does.
+- The **logging streak** on Today (`loggingStreak` in `src/lib/periods.ts`) counts days in a row with at least one meal, back from today. Today without meals yet doesn't break it, and a day over the goal still counts: it rewards logging honestly.
 - The **daily average** is the period total divided by the number of days in the period.
 - The **comparison** is the change in total calories against the equivalent previous period (yesterday, last week, last month).
 
@@ -100,7 +103,7 @@ Requires Node.js 20+.
 
    The migrations create `meals`, `settings`, `weights`, `saved_foods` and two usage counters (`live_usage`, `ai_usage`), all with Row Level Security on and `user_id = auth.uid()` policies. The usage counters can only be changed through `claim_live_token()` and `claim_ai_usage()`.
 
-   No extra migration is needed for the Insights screen: `meals` already has a composite index on `(user_id, eaten_at desc)`, which is exactly what the date-range queries on that screen use.
+   No extra migration is needed for the Progress screen: `meals` already has a composite index on `(user_id, eaten_at desc)`, which is exactly what the date-range queries on that screen use.
 
 3. **Configure sign-in** in the Supabase dashboard:
 
@@ -137,7 +140,7 @@ Requires Node.js 20+.
 
 6. **Lock it to you** (recommended): once you've signed in the first time, turn off **Authentication → Sign In / Providers → Allow new users to sign up**. Otherwise anyone with your URL can create an account. They'd never see your data (RLS), but they could spend your Gemini quota.
 
-7. **Coming from the localStorage version?** Open **Settings** in the same browser you used before and tap **Move them to my account**. Or export JSON from the old version and import it here.
+7. **Coming from the localStorage version?** Open **Profile** in the same browser you used before and tap **Move them to my account**. Or export JSON from the old version and import it here.
 
 ### Testing on your phone
 
@@ -212,23 +215,27 @@ On iPhone, a home-screen app keeps its own cookies, separate from Safari's. If G
 | `src/lib/tools.ts` | Tool declarations + browser-side handlers (read/write Supabase) |
 | `src/lib/label.ts` | Label scanner: parses `show_product_rating`, fills in per-100 g / per-serving values, traffic-light thresholds |
 | `src/components/ProductCard.tsx` | Product card overlay on the Live screen |
-| `src/lib/storage.ts` | Supabase-backed store (today's meals, goals, import/export, moving old localStorage data) + `useStore()` hook, plus the date-range and aggregation helpers the Insights screen is built on |
+| `src/lib/storage.ts` | Supabase-backed store (today's meals, goals, import/export, moving old localStorage data) + `useStore()` hook, plus the date-range and aggregation helpers the Progress screen is built on |
 | `src/lib/config.ts` | Model name, voice, timeouts, frame size; tweak here |
-| `src/app/page.tsx`, `src/components/*` | Home screen and Live overlay UI |
-| `src/app/insights/page.tsx`, `src/components/insights/*` | Day / Week / Month charts, stat cards and the day sheet |
-| `src/app/settings/page.tsx` | Goals, appearance, export/import, sign out |
-| `src/components/BottomNav.tsx`, `src/components/ui.tsx`, `src/components/Sheet.tsx`, `src/components/ConfirmDialog.tsx`, `src/components/Toast.tsx` | Shared UI: bottom navigation, cards, bottom sheet, confirm dialog, toasts |
+| `src/app/page.tsx`, `src/components/today/*`, `src/lib/coach.ts` | Today: week strip, calorie hero, nutrient rings, coach card (plain rules, no AI call) |
+| `src/components/LogFoodProvider.tsx` | The Log food sheet, barcode scanner, manual form and "Added · Undo" toast, shared by the tab bar's + and each meal's + |
+| `src/components/LiveView.tsx`, `src/components/LiveCards.tsx` | Live camera screen and its cards, including the one-tap food estimate |
+| `src/app/insights/page.tsx`, `src/components/insights/*` | Progress: Day / Week / Month summary, charts, stat cards and the day sheet |
+| `src/app/settings/page.tsx` | Profile: goals, appearance, export/import, sign out |
+| `src/components/BottomNav.tsx`, `src/components/ui.tsx`, `src/components/Sheet.tsx`, `src/components/ConfirmDialog.tsx`, `src/components/Toast.tsx` | Shared UI: tab bar, cards, rings, buttons, bottom sheet, confirm dialog, toasts |
 | `src/app/globals.css` | Design tokens (light + dark), keyframes, reduced-motion rules |
 
-### Design system
+### Design system: "Fresh & Kind"
 
-Everything visual hangs off a small set of CSS custom properties in `src/app/globals.css`:
+The look is built around how people actually keep (or quit) a food log: logging has to be fast, and it must never feel like a judgment.
 
-- **Tokens.** `--background`, `--surface`, `--foreground`, `--muted`, `--line`, `--track` for the greys; `--accent`, `--protein`, `--carbs`, `--fat`, `--fiber` for the brand and the macros; `--heat-0` … `--heat-4` for the calendar heatmap. Tailwind picks them up through `@theme inline`, so `bg-surface`, `text-muted` and friends work like any other colour.
-- **Light and dark.** The dark palette lives in `:root[data-theme="dark"]`. A tiny script in `src/app/layout.tsx` sets that attribute before the first paint (so there's no flash), and **Settings → Appearance** switches between Light, Dark and System. The choice is kept in `localStorage` under `lensbite:theme`.
-- **Motion.** Animations are short and subtle. A global `prefers-reduced-motion` rule turns off every CSS animation, and the charts check `useReducedMotion()` before animating.
-- **Touch and safe areas.** Buttons are at least 44 px tall, and the bottom navigation and the **Go Live** button respect `env(safe-area-inset-bottom)` so they clear the home indicator on iOS.
-- **Keyboard.** Dialogs and the bottom sheet trap focus and close on <kbd>Esc</kbd>; charts are labelled and the Recharts charts get their arrow-key navigation from `accessibilityLayer`.
+- **Colour.** Forest green (`--primary`) for actions and leaf green (`--accent`) for progress. Nutrients use food colours: salmon protein, honey carbs, blue fat, berry fiber, each with a fill, an `-ink` text colour and a `-soft` tint. Going over a goal is amber (`--over`), never red; `--danger` is kept for errors, deletes and bad label values. Every text colour is at least 4.5:1 on white and on its own tint. Tailwind picks the tokens up through `@theme inline`, so `bg-primary`, `text-protein-ink`, `bg-over-soft` and friends work like any other colour.
+- **Type.** Outfit (`font-display`) for headings and numbers, Figtree for everything you read. Helpers: `.page-title`, `.section-title`, `.num-hero`, `.num-xl`, `.num-lg`, `.num-md`, `.label-caps`.
+- **Shape.** White `.card`s with soft shadows and 24 px corners, pill buttons, a `Ring` component for progress, and a raised centre **+** in the tab bar.
+- **Light and dark.** The dark palette lives in `:root[data-theme="dark"]`. A tiny script in `src/app/layout.tsx` sets that attribute before the first paint (so there's no flash), and **Profile → Appearance** switches between Light, Dark and System. The choice is kept in `localStorage` under `lensbite:theme`.
+- **Motion.** Rings sweep and numbers count up, a logged food slides in with a check, a reached goal pops once, sheets rise from the bottom, and the Live camera opens out of the bottom of the screen. Nothing loops except the voice waveform. A global `prefers-reduced-motion` rule turns off every CSS animation, and the charts and count-ups check `useReducedMotion()`.
+- **Touch and safe areas.** Touch targets are at least 44 px (the + is 64 px), and the tab bar respects `env(safe-area-inset-bottom)` so it clears the home indicator on iOS.
+- **Keyboard and screen readers.** Dialogs and sheets trap focus and close on <kbd>Esc</kbd>; rings and charts carry text labels; Live captions are in an `aria-live` region; charts get arrow-key navigation from Recharts' `accessibilityLayer`.
 
 ## Customizing
 
@@ -256,6 +263,6 @@ The agent's personality and rules are plain text in `src/lib/prompt.ts`.
 
 - Estimates are AI guesses and can be meaningfully off. Label scores are the AI's judgment, and a misread digit is possible. Glance at the card's numbers before logging. This is not medical advice.
 - Ephemeral tokens are a Preview feature of the Gemini API. If token creation or connection starts failing after an SDK upgrade, check <https://ai.google.dev/gemini-api/docs/ephemeral-tokens>.
-- Data lives in your Supabase project, so it follows you to any device you sign in on. **Settings → Export JSON** still gives you a portable backup.
+- Data lives in your Supabase project, so it follows you to any device you sign in on. **Profile → Export JSON** still gives you a portable backup.
 - `src/lib/supabase/database.types.ts` is written by hand to match the migrations. After changing a table, update it or regenerate it with `npx supabase gen types typescript --project-id <ref>`.
 - The charts use [Recharts](https://recharts.org). They're loaded on demand (`next/dynamic`) so the rest of the app doesn't pay for them, and they read their colours from the CSS tokens so they follow the light/dark theme.
